@@ -76,7 +76,7 @@ def run(policy_path: str, state_path: str, fixtures_path: Optional[str] = None, 
             else:
                 store = LocalStateStore(state_path)
                 
-            outbox = Outbox(store, guard)
+            outbox = Outbox(store, guard, dry_run=dry_run)
             outbox.load()
             outbox.reconcile_after_restart()
             outbox.state.last_run_utc = datetime.now(timezone.utc).isoformat()
@@ -179,14 +179,16 @@ def run(policy_path: str, state_path: str, fixtures_path: Optional[str] = None, 
     return exit_code, report
 
 def main() -> int:
-    mode = os.environ.get("SCAN_MODE", "FIXTURE")
-    if os.environ.get("DRY_RUN", "1") == "0": mode = "LIVE"
+    dry_run = os.environ.get("DRY_RUN", "1") == "1"
+    mode = os.environ.get("SCAN_MODE", "LIVE")
+    if not dry_run:
+        mode = "LIVE"
     exit_code, run_report = run(
         os.environ.get("POLICY_PATH", "config/policy.json"),
         os.environ.get("STATE_PATH", "state.json"),
         os.environ.get("FIXTURES_PATH"),
-        os.environ.get("DRY_RUN", "1") == "1",
-        mode
+        dry_run,
+        mode,
     )
     print(json.dumps(run_report, indent=2, sort_keys=True))
     return exit_code
