@@ -4,6 +4,5 @@ Exactly two engines are authorized:
 - BIG_ORDERS - materially large orders relative to annual revenue
 """
 from __future__ import annotations
-from . import results_surge, big_orders
 
 __all__ = ["results_surge", "big_orders"]
