@@ -290,8 +290,11 @@ def test_src_03_different_incomplete_differ():
     b = src.event_identity("M", None, None, None, "text b", "t2")
     assert a[1] != b[1]
 
-def test_src_04_allowlist_not_empty():
-    assert len(src.OFFICIAL_SOURCE_ALLOWLIST) > 0
+def test_src_04_allowlist_shipped():
+    assert src.OFFICIAL_SOURCE_ALLOWLIST == frozenset({
+        "www.bseindia.com", "api.bseindia.com", "www.nseindia.com",
+        "nsearchives.nseindia.com", "archives.nseindia.com",
+    })
 
 def test_src_05_search_url_not_filing():
     assert src.is_filing_shaped("https://screener.in/full-text-search/?q=order") is False
@@ -406,7 +409,7 @@ def test_state_11_dry_run_writes_nothing(tmp_path):
     path = tmp_path / "state.json"
     with StateLock(str(tmp_path / "state.lock")) as guard:
         store = LocalStateStore(str(path))
-        outbox = Outbox(store, guard)
+        outbox = Outbox(store, guard, dry_run=True)
         outbox.load()
         outbox.add_review("E", {"reason": "x"})
         outbox.save()
