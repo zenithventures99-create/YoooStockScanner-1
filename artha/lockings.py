@@ -1,6 +1,4 @@
-"""Authoritative single-writer lock for Project Artha.
-POSIX flock-based. Fails closed when unavailable.
-"""
+"""Authoritative single-writer lock for Project Artha. POSIX flock, fail-closed."""
 from __future__ import annotations
 
 import json
@@ -12,7 +10,7 @@ from typing import Dict, Optional
 
 try:
     import fcntl
-except ImportError:  # pragma: no cover - platform dependent
+except ImportError:  # pragma: no cover
     fcntl = None  # type: ignore[assignment]
 
 
@@ -21,7 +19,7 @@ class LockUnavailable(RuntimeError):
 
 
 class LockHeld(LockUnavailable):
-    """Another writer holds the lock. Retry later or fail the run."""
+    """Another writer holds the lock."""
 
 
 @dataclass
@@ -77,23 +75,17 @@ class StateLock:
 
     def __enter__(self) -> LockGuard:
         if fcntl is None:
-            raise LockUnavailable(
-                "POSIX fcntl unavailable on this platform; single-writer "
-                "enforcement cannot be guaranteed. Failing closed."
-            )
+            raise LockUnavailable("POSIX fcntl unavailable; failing closed.")
         if self.path in _HELD:
-            raise LockUnavailable("re-entrant acquisition refused; the run must hold one guard")
+            raise LockUnavailable("re-entrant acquisition refused")
         parent = os.path.dirname(os.path.abspath(self.path))
         try:
             os.makedirs(parent, exist_ok=True)
         except OSError as exc:
             raise LockUnavailable("cannot create lock directory: {}".format(exc))
-        flags = os.O_CREAT | os.O_RDWR
-        flags |= getattr(os, "O_CLOEXEC", 0)
+        flags = os.O_CREAT | os.O_RDWR | getattr(os, "O_CLOEXEC", 0)
         try:
             fd = os.open(self.path, flags, 0o600)
-        except PermissionError as exc:
-            raise LockUnavailable("permission denied opening lock: {}".format(exc))
         except OSError as exc:
             raise LockUnavailable("cannot open lock file: {}".format(exc))
         try:
@@ -101,9 +93,6 @@ class StateLock:
         except BlockingIOError:
             os.close(fd)
             raise LockHeld("state lock held by another writer: " + self.path)
-        except PermissionError as exc:
-            os.close(fd)
-            raise LockUnavailable("permission denied acquiring lock: {}".format(exc))
         except OSError as exc:
             os.close(fd)
             raise LockUnavailable("cannot acquire advisory lock: {}".format(exc))
@@ -138,11 +127,4 @@ class StateLock:
         self._guard = None
 
 
-__all__ = [
-    "LockUnavailable",
-    "LockHeld",
-    "LockGuard",
-    "held_paths",
-    "require_lock",
-    "StateLock",
-]
+__all__ = ["LockUnavailable", "LockHeld", "LockGuard", "held_paths", "require_lock", "StateLock"]
