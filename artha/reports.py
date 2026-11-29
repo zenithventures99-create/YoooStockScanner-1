@@ -194,7 +194,7 @@ def split_message(text: str, alert_id: str, budget: int = 3900) -> List[str]:
         raise ValueError("budget must be an int >= 64")
     if utf16_length(text) <= budget:
         return [text]
-    header_template = "PART 999/999\nAlert ID: {}\n".format(alert_id)
+    header_template = "PART 999/999 | Alert ID: {}\n".format(alert_id)
     reserve = utf16_length(header_template)
     body_budget = budget - reserve
     if body_budget < 32:
@@ -214,7 +214,7 @@ def split_message(text: str, alert_id: str, budget: int = 3900) -> List[str]:
         raise ValueError("message would require {} parts (max 999)".format(total))
     parts: List[str] = []
     for i, body in enumerate(bodies):
-        header = "PART {}/{}\nAlert ID: {}\n".format(i + 1, total, alert_id)
+        header = "PART {}/{} | Alert ID: {}\n".format(i + 1, total, alert_id)
         parts.append(header + body)
     return parts
 
