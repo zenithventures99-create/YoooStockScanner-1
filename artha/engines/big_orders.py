@@ -1,4 +1,3 @@
-
 """BIG_ORDERS screening engine.
 Evaluates order announcements against owner-approved tier boundaries.
 Uses integer-paise arithmetic exclusively.
