@@ -1,7 +1,20 @@
 """Screening engines for Project Artha.
+
 Exactly two engines are authorized: RESULTS_SURGE and BIG_ORDERS.
-Robust loader: tolerates stray whitespace/case in sibling filenames and
-exposes the true directory contents if an engine cannot be located.
+
+This loader is deliberately defensive about sibling filenames. Files created
+through web/mobile editors can acquire invisible Unicode whitespace
+(U+2009 THIN SPACE, U+00A0 NBSP, U+200B ZWSP, U+FEFF BOM), which makes a
+normal ``from . import big_orders`` fail even though the filename looks
+correct in the GitHub UI.
+
+Strategy:
+1. Try the normal import (fast path, byte-exact filenames).
+2. Otherwise locate the sibling file by a whitespace-insensitive,
+   case-insensitive normalized name and load it with an explicit
+   SourceFileLoader (so a malformed extension cannot block loading).
+3. If still not found, raise an error listing the REAL filenames so the
+   true cause is visible in the log.
 """
 from __future__ import annotations
 
@@ -9,44 +22,34 @@ import importlib
 import importlib.util
 import os
 import sys
+from importlib.machinery import SourceFileLoader
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 
+# Characters that must never influence filename matching.
+_INVISIBLE = frozenset("\u200b\u200c\u200d\u2060\ufeff\u00ad")
+
+
+def _normalize(name: str) -> str:
+    """Lowercase and remove ALL whitespace + invisible formatting chars."""
+    kept = []
+    for ch in name:
+        if ch.isspace() or ch in _INVISIBLE:
+            continue
+        kept.append(ch)
+    return "".join(kept).lower()
+
 
 def _load_engine(canonical: str):
-    # 1) Normal import path (works when filenames are byte-exact).
+    # 1) Fast path: normal, byte-exact submodule import.
     try:
         return importlib.import_module("." + canonical, __name__)
     except ImportError:
         pass
 
-    # 2) Tolerate malformed sibling filenames (trailing space, case, NBSP).
-    target = canonical.lower()
-    for fname in sorted(os.listdir(_HERE)):
-        low = fname.lower()
-        if low.endswith(".py.txt"):
-            low = low[:-4]
-        if not low.endswith(".py"):
-            continue
-        stem = low[:-3].strip().replace(" ", "_").replace("\u00a0", "")
-        if stem == target:
-            path = os.path.join(_HERE, fname)
-            spec = importlib.util.spec_from_file_location(
-                __name__ + "." + canonical, path
-            )
-            mod = importlib.util.module_from_spec(spec)
-            sys.modules[spec.name] = mod
-            spec.loader.exec_module(mod)
-            return mod
-
-    raise ImportError(
-        "engine {!r} not found in {}; actual files={!r}".format(
-            canonical, _HERE, sorted(os.listdir(_HERE))
-        )
-    )
-
-
-results_surge = _load_engine("results_surge")
-big_orders = _load_engine("big_orders")
-
-__all__ = ["results_surge", "big_orders"]
+    # 2) Tolerant path: match sibling files by normalized name.
+    target = _normalize(canonical)
+    try:
+        entries = sorted(os.listdir(_HERE))
+    except OSError:
+        entries = []
