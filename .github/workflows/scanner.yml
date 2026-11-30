@@ -1,4 +1,3 @@
-
 name: Project Artha Scanner
 on:
   schedule:
@@ -43,7 +42,7 @@ jobs:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       GITHUB_REPOSITORY: ${{ github.repository }}
       STATE_BRANCH: artha-state
-      POLICY_PATH: config/policy.json
+      POLICY_PATH: config/policy.approved.json
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
