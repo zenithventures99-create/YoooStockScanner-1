@@ -1,7 +1,8 @@
-"""Master orchestrator for Project Artha."""
+"""Master orchestrator for Project Artha. Exit codes: 0 clean LIVE, 1 fixture/failure, 2 degraded, 3 lock/corrupt."""
 from __future__ import annotations
 import json, os, sys
 from datetime import datetime, timezone, timedelta
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 from . import policy, reports, sources
 from .engines import results_surge, big_orders
@@ -13,81 +14,88 @@ from .telegram import get_transport, TelegramError
 IST = timezone(timedelta(hours=5, minutes=30))
 MODULE_RS, MODULE_BO = "RESULTS_SURGE", "BIG_ORDERS"
 QUALIFIED = "QUALIFIED"
+ACQ_NI, ACQ_ON, ACQ_UN = "ACQUISITION_NOT_IMPLEMENTED", "ACQUISITION_ACTIVE", "ACQUISITION_UNAVAILABLE"
+_DT = ("announcement_dt", "detection_dt", "mcap_as_of_dt", "market_data_as_of_dt", "retrieved_dt")
 
-def _pdt(v: Any) -> Optional[datetime]:
+def _pdt(v):
     if isinstance(v, datetime): return v if v.tzinfo else v.replace(tzinfo=timezone.utc)
     if isinstance(v, str) and v.strip():
         try:
-            p = datetime.fromisoformat(v)
-            return p if p.tzinfo else p.replace(tzinfo=timezone.utc)
+            p = datetime.fromisoformat(v); return p if p.tzinfo else p.replace(tzinfo=timezone.utc)
         except ValueError: return None
     return None
 
-def _hydrate(e: Dict[str, Any], det: datetime) -> Dict[str, Any]:
+def _hydrate(e, det):
     h = dict(e)
-    for k in ("announcement_dt", "detection_dt", "mcap_as_of_dt"):
+    for k in _DT:
         if k != "detection_dt": h[k] = _pdt(h.get(k))
     h["detection_dt"] = _pdt(h.get("detection_dt")) or det
     return h
 
-def _pk(e: Dict[str, Any]) -> Optional[str]:
+def _pk(e):
     p = e.get("period")
     if isinstance(p, dict) and p.get("fy_start") is not None and p.get("quarter") is not None:
         return "{}-Q{}".format(p["fy_start"], p["quarter"])
     return None
 
-def run(policy_path: str, state_path: str, dry_run: bool = True) -> Tuple[int, Dict[str, Any]]:
-    rep = {"mode": "LIVE", "dry_run": dry_run, "operational_scan": False,
-           "acquisition_status": "ACQUISITION_UNAVAILABLE", "started_at": datetime.now(IST).isoformat(),
+def _load_fixtures(path):
+    if not path or not Path(path).is_file(): return []
+    try:
+        doc = json.loads(Path(path).read_text(encoding="utf-8"))
+        return [e for e in doc.get("events", []) if isinstance(e, dict)]
+    except Exception: return []
+
+def run(policy_path, state_path, fixtures_path=None, *, dry_run=True, mode="FIXTURE"):
+    rep = {"mode": mode, "dry_run": dry_run, "operational_scan": False,
+           "acquisition_status": ACQ_NI, "started_at": datetime.now(IST).isoformat(),
            "events_processed": 0, "qualified": 0, "alerts_sent": 0, "failures": [], "source_status": {}}
     pol = policy.load_policy(policy_path)
-    if not dry_run and not policy.production_eligible(pol):
+    if mode == "LIVE" and not dry_run and not policy.production_eligible(pol):
         rep["failures"].append("POLICY_NOT_PRODUCTION"); return 1, rep
-    
     try:
         with StateLock(state_path + ".lock") as guard:
-            store = LocalStateStore(state_path)
             if os.environ.get("GITHUB_REPOSITORY") and os.environ.get("GITHUB_TOKEN") and not dry_run:
-                store = GitHubStateStore(os.environ["GITHUB_REPOSITORY"], "state.json", os.environ["GITHUB_TOKEN"], os.environ.get("STATE_BRANCH", "artha-state"))
+                store = GitHubStateStore(os.environ["GITHUB_REPOSITORY"], "state.json",
+                                         os.environ["GITHUB_TOKEN"], os.environ.get("STATE_BRANCH", "artha-state"))
+            else:
+                store = LocalStateStore(state_path)
             ob = Outbox(store, guard, dry_run=dry_run)
             ob.load(); ob.reconcile_after_restart()
             ob.state.last_run_utc = datetime.now(timezone.utc).isoformat()
-            
-            try:
-                from .acquire import acquire_events
-                r = acquire_events(datetime.now(IST), ob.state)
-                events, rep["source_status"] = r.events, r.source_status
-                rep["acquisition_status"] = "ACQUISITION_ACTIVE"
-                rep["operational_scan"] = True
-            except Exception as exc:
-                rep["failures"].append("acquisition: {}".format(exc)); ob.save(); return 1, rep
-
+            events = []
+            if mode == "FIXTURE":
+                events = _load_fixtures(fixtures_path)
+            else:
+                try:
+                    from .acquire import acquire_events
+                    r = acquire_events(datetime.now(IST), ob.state)
+                    events, rep["source_status"] = r.events, r.source_status
+                    rep["acquisition_status"] = ACQ_ON; rep["operational_scan"] = True
+                except ImportError:
+                    rep["acquisition_status"] = ACQ_UN; rep["failures"].append("ACQUISITION_UNAVAILABLE")
+                    ob.save(); return 1, rep
+                except Exception as exc:
+                    rep["failures"].append("acquisition: {}".format(exc)); ob.save(); return 1, rep
             det = datetime.now(IST); ddate = det.strftime("%Y%m%d")
             unres = list(policy.all_unresolved(pol)); fp = pol["policy_fingerprint"]
-            
-            # Fixed engine mapping
-            engines_map = [
-                (MODULE_RS, results_surge.evaluate_results_surge),
-                (MODULE_BO, big_orders.evaluate_big_orders)
-            ]
-            
-            for loop_mod, eval_func in engines_map:
+            for loop_mod, eng in ((MODULE_RS, results_surge), (MODULE_BO, big_orders)):
                 for ev in [e for e in events if e.get("module") == loop_mod]:
                     rep["events_processed"] += 1
                     ist_, eid = sources.event_identity(loop_mod, ev.get("issuer"), ev.get("source_url"),
                                                        _pk(ev) if loop_mod == MODULE_RS else None,
                                                        ev.get("text", ""), ev.get("event_timestamp"))
                     if ob.is_duplicate(eid): continue
-                    out = eval_func(ev, pol, ob, eid, ist_)
+                    out = eng.evaluate(ev, pol, ob, eid, ist_) if loop_mod == MODULE_BO else eng.evaluate_results_surge(ev, pol, ob, eid, ist_)
                     if out != QUALIFIED: continue
                     rep["qualified"] += 1
                     aid = generate_alert_id(loop_mod, eid, ddate)
                     d = dict(ob.state.events[eid]["detail"]); d["alert_id"] = aid; d["status"] = QUALIFIED
                     try:
-                        txt = (reports.build_results_surge_report(_hydrate(ev, det), d, fp, unres) if loop_mod == MODULE_RS else reports.build_big_orders_report(_hydrate(ev, det), d, fp, unres))
+                        txt = (reports.build_results_surge_report(_hydrate(ev, det), d, fp, unres)
+                               if loop_mod == MODULE_RS else reports.build_big_orders_report(_hydrate(ev, det), d, fp, unres))
                         ob.create_alert(aid, eid, reports.split_message(txt, aid))
-                    except Exception as exc: rep["failures"].append("RENDER:{}".format(type(exc).__name__))
-            
+                    except (ValueError, TypeError) as exc:
+                        rep["failures"].append("RENDER:{}".format(type(exc).__name__))
             if policy.production_eligible(pol) and not dry_run:
                 try: tr = get_transport(live=True)
                 except TelegramError as exc: tr = None; rep["failures"].append("TRANSPORT:{}".format(exc))
@@ -98,15 +106,18 @@ def run(policy_path: str, state_path: str, dry_run: bool = True) -> Tuple[int, D
             ob.save()
     except LockUnavailable as exc: return 3, {"fatal": "LOCK_UNAVAILABLE", "detail": str(exc)}
     except CorruptStateError as exc: return 3, {"fatal": "CORRUPT_STATE", "detail": str(exc)}
-    
     code = 0
-    if rep["failures"]: code = 1
+    if mode == "FIXTURE" or rep["failures"]: code = 1
     if rep["source_status"] and not all(s.get("ok") for s in rep["source_status"].values()): code = 2
     return code, rep
 
-def main() -> int:
+def main():
     dry = os.environ.get("DRY_RUN", "1") == "1"
-    code, rep = run(os.environ.get("POLICY_PATH", "config/policy.json"), os.environ.get("STATE_PATH", "state.json"), dry)
+    fx = os.environ.get("FIXTURES_PATH")
+    mode = "FIXTURE" if fx else "LIVE"
+    if not dry: mode = "LIVE"
+    code, rep = run(os.environ.get("POLICY_PATH", "config/policy.json"),
+                    os.environ.get("STATE_PATH", "state.json"), fx, dry_run=dry, mode=mode)
     print(json.dumps(rep, indent=2, sort_keys=True)); return code
 
 if __name__ == "__main__": sys.exit(main())
