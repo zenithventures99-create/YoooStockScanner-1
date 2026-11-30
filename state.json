@@ -50,9 +50,16 @@
       "outcome": "REVIEW_REQUIRED",
       "reason": "IDENTITY_INCOMPLETE",
       "recorded_at": "2026-11-30T10:59:53.298165+00:00"
+    },
+    "bf2b0312115c999606dacda7cc98c51376f6c14b0e0b1d4608ee79f738c6e106": {
+      "event_id": "bf2b0312115c999606dacda7cc98c51376f6c14b0e0b1d4608ee79f738c6e106",
+      "module": "RESULTS_SURGE",
+      "outcome": "REVIEW_REQUIRED",
+      "reason": "IDENTITY_INCOMPLETE",
+      "recorded_at": "2026-11-30T10:59:55.703366+00:00"
     }
   },
-  "revision": 4,
+  "revision": 5,
   "schema_version": "1.0",
   "seq_counters": {},
   "source_outages": []
