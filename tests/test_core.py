@@ -664,7 +664,12 @@ def test_int_01_fixture_only_non_zero(tmp_path):
     from artha.scanner import run
     fixtures = tmp_path / "f.json"
     fixtures.write_text(json.dumps({"events": []}))
-    code, report = run(str(ROOT / "config" / "policy.json"), str(tmp_path / "state.json"), str(fixtures), dry_run=True)
+    code, report = run(
+        policy_path=str(ROOT / "config" / "policy.json"),
+        state_path=str(tmp_path / "state.json"),
+        fixtures_path=str(fixtures),
+        dry_run=True,
+    )
     assert code == 1
     assert report["acquisition_status"] == "ACQUISITION_NOT_IMPLEMENTED"
     assert report["operational_scan"] is False
