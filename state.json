@@ -30,6 +30,13 @@
   "manual_actions": [],
   "rejections": {},
   "reviews": {
+    "0331a7986530afbe13cd6087ab5cc030573c124d6b288178d0da270446eee29e": {
+      "event_id": "0331a7986530afbe13cd6087ab5cc030573c124d6b288178d0da270446eee29e",
+      "module": "RESULTS_SURGE",
+      "outcome": "REVIEW_REQUIRED",
+      "reason": "IDENTITY_INCOMPLETE",
+      "recorded_at": "2026-11-30T10:59:56.866558+00:00"
+    },
     "085de256a69e44343aa1c924727ccd93bd4975da1d1c74fb3455803c85008940": {
       "event_id": "085de256a69e44343aa1c924727ccd93bd4975da1d1c74fb3455803c85008940",
       "module": "RESULTS_SURGE",
@@ -59,7 +66,7 @@
       "recorded_at": "2026-11-30T10:59:55.703366+00:00"
     }
   },
-  "revision": 5,
+  "revision": 6,
   "schema_version": "1.0",
   "seq_counters": {},
   "source_outages": []
