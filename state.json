@@ -63,10 +63,10 @@
       "module": "RESULTS_SURGE",
       "outcome": "REVIEW_REQUIRED",
       "reason": "IDENTITY_INCOMPLETE",
-      "recorded_at": "2026-11-30T10:59:55.703366+00:00"
+      "recorded_at": "2026-11-30T11:19:48.037567+00:00"
     }
   },
-  "revision": 11,
+  "revision": 12,
   "schema_version": "1.0",
   "seq_counters": {},
   "source_outages": []
