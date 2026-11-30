@@ -100,8 +100,9 @@ def fetch_announcements(now: datetime, state: Any) -> Dict[str, Any]:
                         ev["artefact_sha256"] = p["artefact_sha256"]
                         ev["attachment_parsed"] = p["attachment_parsed"]
                         ev["issuer_in_artefact"] = bool(ev["issuer"]) and str(ev["issuer"]).lower() in p["text"].lower()
+                        _bank = str(it.get("bank") or "").strip().upper()
+                        ev["is_financial_sector"] = True if _bank == "Y" else (False if _bank == "N" else None)
                         ev["revenue_metric"] = fin.get("revenue_metric")
-                        ev["is_financial_sector"] = fin.get("is_financial_sector")
                         ev["exceptional_current_paise"] = fin.get("exceptional_current_paise")
                         ev["exceptional_prior_paise"] = fin.get("exceptional_prior_paise")
                         if period:
