@@ -1,4 +1,4 @@
-"""Master orchestrator for Project Artha. FINAL PRODUCTION VERSION."""
+"""Master orchestrator for Project Artha."""
 from __future__ import annotations
 import json, os, sys
 from datetime import datetime, timezone, timedelta
@@ -53,7 +53,6 @@ def run(policy_path: str, state_path: str, dry_run: bool = True) -> Tuple[int, D
             ob.load(); ob.reconcile_after_restart()
             ob.state.last_run_utc = datetime.now(timezone.utc).isoformat()
             
-            # LIVE ACQUISITION
             try:
                 from .acquire import acquire_events
                 r = acquire_events(datetime.now(IST), ob.state)
@@ -66,14 +65,20 @@ def run(policy_path: str, state_path: str, dry_run: bool = True) -> Tuple[int, D
             det = datetime.now(IST); ddate = det.strftime("%Y%m%d")
             unres = list(policy.all_unresolved(pol)); fp = pol["policy_fingerprint"]
             
-            for loop_mod, eng in ((MODULE_RS, results_surge), (MODULE_BO, big_orders)):
+            # Fixed engine mapping
+            engines_map = [
+                (MODULE_RS, results_surge.evaluate_results_surge),
+                (MODULE_BO, big_orders.evaluate_big_orders)
+            ]
+            
+            for loop_mod, eval_func in engines_map:
                 for ev in [e for e in events if e.get("module") == loop_mod]:
                     rep["events_processed"] += 1
                     ist_, eid = sources.event_identity(loop_mod, ev.get("issuer"), ev.get("source_url"),
                                                        _pk(ev) if loop_mod == MODULE_RS else None,
                                                        ev.get("text", ""), ev.get("event_timestamp"))
                     if ob.is_duplicate(eid): continue
-                    out = eng.evaluate(ev, pol, ob, eid, ist_) if loop_mod == MODULE_BO else eng.evaluate_results_surge(ev, pol, ob, eid, ist_)
+                    out = eval_func(ev, pol, ob, eid, ist_)
                     if out != QUALIFIED: continue
                     rep["qualified"] += 1
                     aid = generate_alert_id(loop_mod, eid, ddate)
