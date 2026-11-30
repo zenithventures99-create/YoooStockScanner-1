@@ -1,4 +1,4 @@
-curl_cffi>=0.7.0
-pypdf==5.1.0
-pdfplumber>=0.11.0
-yfinance==0.2.54
+curl_cffi==0.17.0
+pdfplumber==0.11.9
+pypdf==5.4.0
+yfinance==1.8.0
