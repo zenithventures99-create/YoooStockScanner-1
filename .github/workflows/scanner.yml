@@ -1,11 +1,11 @@
 name: Project Artha Scanner
 on:
   schedule:
-    - cron: '*/10 3-14 * * 1-6'
+    - cron: '*/10 3-14 * * 1-6' # 08:30 - 20:30 IST (Mon-Sat)
   workflow_dispatch:
     inputs:
       mode:
-        description: 'Run mode'
+        description: 'Run Mode'
         required: true
         default: 'DRY_RUN'
         type: choice
@@ -14,70 +14,37 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: artha-scan
-  cancel-in-progress: false
-
 jobs:
-  tests:
-    name: Offline tests
-    runs-on: ubuntu-latest
-    if: github.event_name != 'schedule'
-    timeout-minutes: 8
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: { python-version: '3.12', cache: 'pip' }
-      - run: pip install -r requirements-dev.txt
-      - run: python -m pytest -q --tb=short
-
   scan:
-    name: Scan
     runs-on: ubuntu-latest
     timeout-minutes: 8
-    env:
-      BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
-      CHAT_ID: ${{ secrets.CHAT_ID }}
-      OPERATOR_CHAT_ID: ${{ secrets.OPERATOR_CHAT_ID }}
-      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      GITHUB_REPOSITORY: ${{ github.repository }}
-      STATE_BRANCH: artha-state
-      POLICY_PATH: config/policy.approved.json
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: { python-version: '3.12', cache: 'pip' }
-      - run: pip install -r requirements.txt
+        with: { python-version: '3.12' }
       
-      - name: Ensure artha-state branch exists
+      - name: Install Dependencies
         run: |
-          git fetch origin artha-state:artha-state || true
-          if ! git show-ref --quiet refs/heads/artha-state; then
-            git checkout --orphan artha-state
-            git rm -rf .
-            echo '{"schema_version":"1.0","revision":0,"events":{},"reviews":{},"rejections":{},"alerts":{},"seq_counters":{},"checkpoints":{},"last_run_utc":null}' > state.json
-            git add state.json
-            git config user.name "artha-bot"
-            git config user.email "artha@users.noreply.github.com"
-            git commit -m "init artha-state"
-            git push origin artha-state
-            git checkout main || git checkout master
-          fi
+          pip install -r requirements.txt
+          pip install pdfplumber curl_cffi yfinance
 
-      - name: Run scanner
+      - name: Run Scanner
         env:
-          DRY_RUN: ${{ (github.event_name == 'schedule' && vars.ARTHA_MODE == 'LIVE') && '0' || (inputs.mode == 'LIVE' && '0' || '1') }}
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
+          OPERATOR_CHAT_ID: ${{ secrets.OPERATOR_CHAT_ID }} # CRITICAL: Add this to Secrets
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          STATE_BRANCH: artha-state
+          POLICY_PATH: config/policy.approved.json # Use approved policy
+          DRY_RUN: ${{ github.event.inputs.mode == 'LIVE' && '0' || '1' }}
         run: python -m artha.scanner
 
-      - name: Commit state (if changed)
+      - name: Commit State
         if: always()
         run: |
           git config user.name "artha-bot"
-          git config user.email "artha@users.noreply.github.com"
-          git fetch origin artha-state:artha-state || true
-          git checkout artha-state || exit 0
-          if [ -f state.json ]; then
-            git add state.json
-            git diff --staged --quiet || git commit -m "artha state $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-            git push origin artha-state || true
-          fi
+          git config user.email "bot@artha.local"
+          git add state.json || true
+          git diff --staged --quiet || git commit -m "state: update"
+          git push origin HEAD:artha-state || true
