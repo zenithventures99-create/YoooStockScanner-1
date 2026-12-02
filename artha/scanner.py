@@ -1,4 +1,17 @@
 """Master orchestrator for Project Artha. Exit codes: 0 clean LIVE, 1 fixture/failure, 2 degraded, 3 lock/corrupt."""
+def _send_operator_alert(message: str):
+    """Send silent alert to operator if OPERATOR_CHAT_ID is set."""
+    op_chat = os.environ.get("OPERATOR_CHAT_ID")
+    token = os.environ.get("BOT_TOKEN")
+    if not op_chat or not token: return
+    try:
+        import urllib.request, json
+        url = f"https://api.telegram.org/bot{token}/sendMessage"
+        payload = json.dumps({"chat_id": op_chat, "text": f"⚠️ ARTHA SYSTEM ALERT\n{message}"}).encode("utf-8")
+        req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"})
+        urllib.request.urlopen(req, timeout=10)
+    except Exception:
+        pass # Fail silent
 from __future__ import annotations
 import json, os, sys
 from datetime import datetime, timezone, timedelta
