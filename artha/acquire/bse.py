@@ -1,4 +1,4 @@
-"""BSE adapter: curl_cffi only (urllib=403). Empty 'No Record Found!' = ok."""
+"""BSE adapter: curl_cffi only (urllib=403). Handles 'No Record Found!' string response."""
 from __future__ import annotations
 import time
 from datetime import datetime, timedelta, timezone
@@ -55,10 +55,26 @@ def fetch_announcements(now, state):
         r = s.get(url, headers=_H, timeout=20, impersonate="chrome124")
         if r.status_code != 200:
             return {"events": [], "detail": "HTTP {}".format(r.status_code), "fetched": 0}
-        data = r.json()
-        rows = data if isinstance(data, list) else data.get("Table", [])
+        
+        # BSE returns "No Record Found!" as a plain string when empty
+        try:
+            data = r.json()
+        except ValueError:
+            data = None
+        
+        if isinstance(data, str):
+            # "No Record Found!" or similar string response
+            rows = []
+        elif isinstance(data, list):
+            rows = data
+        elif isinstance(data, dict):
+            rows = data.get("Table", [])
+        else:
+            rows = []
+        
         if isinstance(rows, dict):
             rows = [rows]
+        
         n = 0
         for it in rows if isinstance(rows, list) else []:
             if time.time() - start > _DEADLINE or n >= _CAP:
@@ -93,7 +109,7 @@ def fetch_announcements(now, state):
                             ev["prior_period"] = None
                             ev["pat_definition"] = "PAT"
                             ev["revenue_metric"] = f.get("revenue_metric")
-                            ev["is_financial_sector"] = None
+                            ev["is_financial_sector"] = f.get("is_financial_sector")
                             ev["restated"] = False
                             for k in ("sales_current_paise", "sales_prior_paise", "pat_current_paise",
                                       "pat_prior_paise", "exceptional_current_paise", "exceptional_prior_paise"):
