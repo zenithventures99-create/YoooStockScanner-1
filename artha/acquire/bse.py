@@ -104,7 +104,7 @@ def fetch_announcements(now, state):
                         ev["attachment_parsed"] = p["attachment_parsed"]
                         ev["issuer_in_artefact"] = bool(ev["issuer"]) and str(ev["issuer"]).lower() in p["text"].lower()
                         if mod == "RESULTS_SURGE":
-                            f = parser.extract_financials(p["text"])
+                            f = parser.extract_financials(p["text"], pr.content)
                             ev["period"] = None
                             ev["prior_period"] = None
                             ev["pat_definition"] = "PAT"
