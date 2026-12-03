@@ -116,7 +116,7 @@ def fetch_announcements(now, state):
                     pr = s.get(url, headers=_UA, timeout=20, impersonate="chrome124")
                     if pr.status_code == 200:
                         p = parser.extract_text(pr.content)
-                        f = parser.extract_financials(p["text"])
+                        f = parser.extract_financials(p["text"], pr.content)
                         ev["text"] = p["text"]
                         ev["artefact_sha256"] = p["artefact_sha256"]
                         ev["attachment_parsed"] = p["attachment_parsed"]
