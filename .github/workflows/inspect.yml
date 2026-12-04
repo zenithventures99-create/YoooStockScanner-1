@@ -1,0 +1,30 @@
+name: Inspect And Test
+on: workflow_dispatch
+permissions: contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Byte-exact inventory
+        run: |
+          echo "=== TREE ==="; find . -path ./.git -prune -o -type f -print | sort
+          echo "=== UNDERSCORE / NAME CHECK ==="
+          grep -rn "from future\|def init(\|^all =\|if name ==\|type(exc).name\|send_operator_alert\|pk(ev)" --include=*.py . || echo NONE
+          echo "=== REQUIREMENTS ==="; cat requirements.txt; echo "---"; cat requirements-dev.txt
+          echo "=== PARSER PUBLIC API ==="; grep -n "^def \|^import \|^from " artha/acquire/parser.py
+          echo "=== ENGINES INIT TAIL ==="; tail -30 artha/engines/__init__.py
+          echo "=== WORKFLOW DIRS ==="; ls -la | grep -i github
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+      - name: Import smoke
+        run: |
+          python -c "import artha, artha.scanner, artha.engines.big_orders, artha.engines.results_surge; print('IMPORTS OK')"
+          python -c "from artha.acquire import parser; print('parser API:', [n for n in dir(parser) if not n.startswith('_')])"
+      - name: Tests
+        run: python -m pytest -q --tb=short || true
