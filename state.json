@@ -89,9 +89,16 @@
       "outcome": "REVIEW_REQUIRED",
       "reason": "IDENTITY_INCOMPLETE",
       "recorded_at": "2026-11-30T11:26:58.284452+00:00"
+    },
+    "c476f7a7e45a2bc79a0bb993d2d7f58176c85b988bc7c0dd028cab5646813f78": {
+      "event_id": "c476f7a7e45a2bc79a0bb993d2d7f58176c85b988bc7c0dd028cab5646813f78",
+      "module": "BIG_ORDERS",
+      "outcome": "REVIEW_REQUIRED",
+      "reason": "NO_INR_ORDER_VALUE_ROLE",
+      "recorded_at": "2026-12-04T09:13:24.213519+00:00"
     }
   },
-  "revision": 29,
+  "revision": 30,
   "schema_version": "1.0",
   "seq_counters": {},
   "source_outages": []
