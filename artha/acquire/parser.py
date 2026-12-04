@@ -1,10 +1,22 @@
-"""Robust Financial Parser using Table Extraction.
-Fails closed: returns None if the table structure is ambiguous.
+"""Financial document extraction for Project Artha.
+
+Hard rules:
+  * Decimal only. No binary float anywhere in a monetary path.
+  * The filing's unit declaration must be found explicitly. If absent or
+    ambiguous, NO figures are returned.
+  * Current / prior columns must be resolved from the table header dates.
+    Column order is never assumed.
+  * Anything uncertain returns None + a reason. Fail closed, never guess.
 """
 from __future__ import annotations
+
 import hashlib
+import io
 import re
-from typing import Dict, Any, Optional, List, Tuple
+from decimal import Decimal, InvalidOperation
+from typing import Any, Dict, List, Optional, Tuple
+
+from .. import financials as fin
 
 try:
     import pdfplumber
@@ -12,109 +24,304 @@ try:
 except ImportError:
     HAS_PDF = False
 
-# Keywords that identify the "Financial Results" table
-_TABLE_ANCHORS = [
-    "revenue from operations", "total income", "profit for the year", 
-    "net profit", "earnings per share", "ebitda", "total expenses"
-]
+_MONTHS = {m: i + 1 for i, m in enumerate(
+    ("Jan", "Feb", "Mar", "Apr", "May", "Jun",
+     "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"))}
 
-def _score_table(table: List[List[str]]) -> int:
-    """Score a table based on how many financial keywords it contains."""
-    score = 0
-    text = " ".join(str(cell).lower() for row in table for cell in row if cell)
-    for anchor in _TABLE_ANCHORS:
-        if anchor in text:
-            score += 1
-    return score
+# Quarter-end month -> (quarter, fy_start_offset). Indian FY: Apr..Mar.
+_Q_BY_END_MONTH = {6: (1, 0), 9: (2, 0), 12: (3, 0), 3: (4, -1)}
 
-def _extract_paise_from_cell(cell_text: str) -> Optional[int]:
-    """Extract integer paise from a cell like '1,234.50' or '(100.00)'."""
-    if not cell_text: return None
-    text = str(cell_text).strip().replace(",", "")
-    is_neg = text.startswith("(") and text.endswith(")") or text.startswith("-")
-    text = re.sub(r"[\(\)\-\s]", "", text)
+_UNIT_WORDS = {
+    "lakh": "lakh", "lakhs": "lakh", "lac": "lakh", "lacs": "lakh",
+    "crore": "crore", "crores": "crore", "cr": "crore",
+    "million": "million", "millions": "million", "mn": "million",
+    "billion": "billion", "billions": "billion", "bn": "billion",
+    "thousand": "thousand", "thousands": "thousand",
+    "rupee": "", "rupees": "", "actual": "", "actuals": "", "absolute": "",
+}
+_U = r"(lakhs?|lacs?|crores?|cr|millions?|mn|billions?|bn|thousands?|rupees?|actuals?|absolute)"
+_UNIT_STRONG = re.compile(
+    r"(?:\u20b9|rs\.?|inr)\s*(?:in|:)\s*" + _U, re.IGNORECASE)
+_UNIT_CONTEXT = re.compile(
+    r"(?:amount|amounts|figures|all\s+figures)[^.\n]{0,60}?\bin\s+" + _U,
+    re.IGNORECASE)
+
+_NUM_RE = re.compile(r"^\(?[+-]?\s*(?:\u20b9|rs\.?|inr)?\s*"
+                     r"([0-9][0-9,]*(?:\.[0-9]+)?)\s*\)?$", re.IGNORECASE)
+
+_DATE_PATTERNS = (
+    (re.compile(r"(\d{1,2})[-\s]([A-Za-z]{3})[a-z]*[-\s,]+(\d{4})"), "dmony"),
+    (re.compile(r"(\d{1,2})[./](\d{1,2})[./](\d{4})"), "dmy"),
+)
+
+_REVENUE_LABELS = ("revenue from operations", "revenue from operation",
+                   "net sales", "income from operations")
+_TOTAL_INCOME_LABELS = ("total income", "total revenue")
+_PAT_LABELS = ("profit for the period", "profit for the year",
+               "profit after tax", "net profit", "profit/(loss) for the period",
+               "profit / (loss) for the period")
+_EXCEPTIONAL_LABELS = ("exceptional item",)
+
+
+def _sha(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def extract_text(pdf_bytes: bytes) -> Dict[str, Any]:
+    """Always returns a 'text' key. Callers depend on this contract."""
+    out: Dict[str, Any] = {
+        "text": "",
+        "artefact_sha256": _sha(pdf_bytes) if pdf_bytes else None,
+        "attachment_parsed": False,
+        "parse_failed": True,
+        "reason": "",
+    }
+    if not pdf_bytes:
+        out["reason"] = "EMPTY_ARTEFACT"
+        return out
+    if not HAS_PDF:
+        out["reason"] = "PDFPLUMBER_MISSING"
+        return out
     try:
-        val = float(text)
-        paise = int(round(val * 1_000_000_000)) if "cr" in str(cell_text).lower() else int(round(val * 10_000_000)) if "l" in str(cell_text).lower() else int(round(val * 100))
-        return -paise if is_neg else paise
-    except ValueError:
+        parts: List[str] = []
+        with pdfplumber.open(io.BytesIO(pdf_bytes)) as pdf:
+            for page in pdf.pages[:8]:
+                parts.append(page.extract_text() or "")
+        text = "\n".join(parts).strip()
+        out["text"] = text
+        if text:
+            out["attachment_parsed"] = True
+            out["parse_failed"] = False
+        else:
+            out["reason"] = "NO_TEXT_LAYER_LIKELY_SCANNED"
+    except Exception as exc:
+        out["reason"] = "PDF_ERROR:{}".format(type(exc).__name__)
+    return out
+
+
+def parse_period(period_str: str) -> Optional[Dict[str, Any]]:
+    """Parse an exchange period string into an Indian FY quarter descriptor."""
+    if not period_str:
+        return None
+    d = _find_date(period_str)
+    if d is None:
+        return None
+    year, month, _day = d
+    if month not in _Q_BY_END_MONTH:
+        return None
+    quarter, offset = _Q_BY_END_MONTH[month]
+    fy_start = year + offset
+    return {"fy_start": fy_start, "fy_end": fy_start + 1,
+            "quarter": quarter, "basis": None}
+
+
+def _find_date(text: str) -> Optional[Tuple[int, int, int]]:
+    for rx, kind in _DATE_PATTERNS:
+        m = rx.search(text)
+        if not m:
+            continue
+        a, b, c = m.group(1), m.group(2), m.group(3)
+        try:
+            if kind == "dmony":
+                mon = _MONTHS.get(b[:3].title())
+                if mon is None:
+                    continue
+                return int(c), mon, int(a)
+            return int(c), int(b), int(a)
+        except (TypeError, ValueError):
+            continue
+    return None
+
+
+def detect_unit(text: str) -> Tuple[Optional[str], str]:
+    """Return (canonical_unit, reason). None means DO NOT compute figures."""
+    found = set()
+    for rx in (_UNIT_STRONG, _UNIT_CONTEXT):
+        for m in rx.finditer(text or ""):
+            key = m.group(1).lower().rstrip(".")
+            if key in _UNIT_WORDS:
+                found.add(_UNIT_WORDS[key])
+    if not found:
+        return None, "UNIT_NOT_DECLARED"
+    if len(found) > 1:
+        return None, "UNIT_AMBIGUOUS:" + ",".join(sorted(found))
+    return found.pop(), ""
+
+
+def _cell_decimal_paise(cell: Any, unit: str) -> Optional[int]:
+    """Decimal-exact conversion of one numeric cell, honouring the filing unit."""
+    if cell is None:
+        return None
+    raw = str(cell).strip()
+    if not raw or raw in ("-", "--", "—", "Nil", "nil", "NA", "N/A"):
+        return None
+    negative = raw.startswith("(") and raw.endswith(")")
+    m = _NUM_RE.match(raw)
+    if m is None:
+        return None
+    token = m.group(1)
+    if "." in token:
+        int_part, frac = token.split(".", 1)
+    else:
+        int_part, frac = token, ""
+    try:
+        digits = fin.validate_grouping(int_part)
+        canonical = digits if not frac else digits + "." + frac
+        if negative:
+            canonical = "-" + canonical
+        value = Decimal(canonical)
+        return fin.to_paise(value, unit)
+    except (fin.MoneyError, InvalidOperation, ValueError):
         return None
 
+
+def _header_columns(table: List[List[Any]]) -> Optional[Tuple[int, int]]:
+    """Resolve (current_col, year_ago_col) from header DATES. Never by position."""
+    for row in table[:4]:
+        dated: Dict[int, Tuple[int, int, int]] = {}
+        for idx, cell in enumerate(row):
+            if cell is None:
+                continue
+            d = _find_date(str(cell))
+            if d:
+                dated[idx] = d
+        if len(dated) < 2:
+            continue
+        newest = max(dated.values())
+        cur = [i for i, d in dated.items() if d == newest]
+        if len(cur) != 1:
+            continue
+        y, mo, day = newest
+        target = (y - 1, mo, day)
+        prior = [i for i, d in dated.items()
+                 if d[0] == y - 1 and d[1] == mo and abs(d[2] - day) <= 1]
+        if len(prior) != 1:
+            continue
+        if prior[0] == cur[0]:
+            continue
+        return cur[0], prior[0]
+    return None
+
+
+def _match_row(table: List[List[Any]], labels: Tuple[str, ...]) -> Optional[List[Any]]:
+    for row in table:
+        if not row or row[0] is None:
+            continue
+        label = re.sub(r"\s+", " ", str(row[0]).lower()).strip()
+        if any(lbl in label for lbl in labels):
+            return row
+    return None
+
+
+def _detect_basis(text: str) -> Optional[str]:
+    low = (text or "").lower()
+    has_c = "consolidated" in low
+    has_s = "standalone" in low
+    if has_c and has_s:
+        return None            # cannot scope safely -> engine will REVIEW
+    if has_c:
+        return "CONSOLIDATED"
+    if has_s:
+        return "STANDALONE"
+    return None
+
+
+def _score_table(table: List[List[Any]]) -> int:
+    blob = " ".join(str(c).lower() for r in table for c in r if c)
+    score = 0
+    for group in (_REVENUE_LABELS, _PAT_LABELS, _TOTAL_INCOME_LABELS):
+        if any(g in blob for g in group):
+            score += 1
+    if _header_columns(table) is not None:
+        score += 2
+    return score
+
+
 def extract_financials(text: str, pdf_bytes: bytes) -> Dict[str, Any]:
-    """Main entry point. Returns dict of financials or empty dict if failed."""
-    res = {
-        "parse_failed": True, 
-        "artefact_sha256": hashlib.sha256(pdf_bytes).hexdigest(),
-        "attachment_parsed": False
+    """Fail-closed extraction. Any uncertainty yields no figures plus a reason."""
+    res: Dict[str, Any] = {
+        "artefact_sha256": _sha(pdf_bytes) if pdf_bytes else None,
+        "attachment_parsed": False,
+        "parse_failed": True,
+        "text": text or "",
+        "reason": "",
+        "basis": None,
+        "revenue_metric": None,
+        "is_financial_sector": None,   # exchange metadata only; never inferred here
+        "unit": None,
+        "sales_current_paise": None, "sales_prior_paise": None,
+        "pat_current_paise": None, "pat_prior_paise": None,
+        "exceptional_current_paise": None, "exceptional_prior_paise": None,
     }
-    if not HAS_PDF:
-        res["reason"] = "pdfplumber missing"
+    if not HAS_PDF or not pdf_bytes:
+        res["reason"] = "PDFPLUMBER_MISSING" if not HAS_PDF else "EMPTY_ARTEFACT"
         return res
 
+    unit, unit_reason = detect_unit(text)
+    res["unit"] = unit
+    if unit is None:
+        res["reason"] = unit_reason
+        return res
+
+    res["basis"] = _detect_basis(text)
+
     try:
+        best, best_score, best_cols = None, 0, None
         with pdfplumber.open(io.BytesIO(pdf_bytes)) as pdf:
-            best_table = None
-            max_score = 0
-            
-            # 1. Find the best table in the document
-            for page in pdf.pages[:5]: # Results are usually in first 5 pages
-                tables = page.extract_tables()
-                for t in tables:
-                    score = _score_table(t)
-                    if score > max_score:
-                        max_score = score
-                        best_table = t
-            
-            if not best_table or max_score < 2:
-                res["reason"] = "no results table found"
-                return res
+            for page in pdf.pages[:8]:
+                for table in (page.extract_tables() or []):
+                    if not table:
+                        continue
+                    s = _score_table(table)
+                    if s > best_score:
+                        best, best_score = table, s
+                        best_cols = _header_columns(table)
+    except Exception as exc:
+        res["reason"] = "PDF_ERROR:{}".format(type(exc).__name__)
+        return res
 
-            # 2. Parse the best table
-            # Heuristic: Column 0 is Label, Column 1 is Current, Column 2 is Previous
-            # (Sometimes Column 1 is Previous, Column 2 is Current - we check headers)
-            
-            metrics = {}
-            for row in best_table:
-                if not row or not row[0]: continue
-                label = str(row[0]).lower().strip()
-                
-                # Clean cells
-                cells = [str(c).strip() if c else "" for c in row[1:4]]
-                
-                if "revenue from operations" in label or "total income" in label:
-                    metrics["sales"] = cells
-                elif "profit for the year" in label or "net profit" in label or "profit after tax" in label:
-                    metrics["pat"] = cells
-                elif "exceptional items" in label:
-                    metrics["exc"] = cells
+    if best is None or best_score < 3:
+        res["reason"] = "NO_RESULTS_TABLE"
+        return res
+    if best_cols is None:
+        res["reason"] = "COLUMN_MAPPING_UNRESOLVED"
+        return res
 
-            # 3. Convert to Paise (Assuming Col 1 = Current, Col 2 = Prior based on standard BSE/NSE format)
-            # We verify by checking if Col 1 header contains "Current" or "Year Ended"
-            # For simplicity in this robust version, we assume standard layout: [Label, Current, Previous]
-            
-            if "sales" in metrics and len(metrics["sales"]) >= 2:
-                res["sales_current_paise"] = _extract_paise_from_cell(metrics["sales"][0])
-                res["sales_prior_paise"] = _extract_paise_from_cell(metrics["sales"][1])
-            
-            if "pat" in metrics and len(metrics["pat"]) >= 2:
-                res["pat_current_paise"] = _extract_paise_from_cell(metrics["pat"][0])
-                res["pat_prior_paise"] = _extract_paise_from_cell(metrics["pat"][1])
-                
-            if "exc" in metrics and len(metrics["exc"]) >= 2:
-                res["exceptional_current_paise"] = _extract_paise_from_cell(metrics["exc"][0])
-                res["exceptional_prior_paise"] = _extract_paise_from_cell(metrics["exc"][1])
+    cur_i, prior_i = best_cols
 
-            # Success if we found at least Sales or PAT
-            if res.get("sales_current_paise") or res.get("pat_current_paise"):
-                res["parse_failed"] = False
-                res["attachment_parsed"] = True
-                res["text"] = text # Keep raw text for fallback
-            else:
-                res["reason"] = "table found but numbers missing"
+    def pair(labels):
+        row = _match_row(best, labels)
+        if row is None:
+            return None, None
+        if max(cur_i, prior_i) >= len(row):
+            return None, None
+        return (_cell_decimal_paise(row[cur_i], unit),
+                _cell_decimal_paise(row[prior_i], unit))
 
-    except Exception as e:
-        res["reason"] = f"pdfplumber error: {str(e)[:100]}"
-        
+    rev_row = _match_row(best, _REVENUE_LABELS)
+    if rev_row is not None:
+        res["revenue_metric"] = "REVENUE_FROM_OPERATIONS"
+        sc, sp = pair(_REVENUE_LABELS)
+    else:
+        res["revenue_metric"] = "TOTAL_INCOME" if _match_row(best, _TOTAL_INCOME_LABELS) else None
+        sc, sp = pair(_TOTAL_INCOME_LABELS)
+    res["sales_current_paise"], res["sales_prior_paise"] = sc, sp
+
+    pc, pp = pair(_PAT_LABELS)
+    res["pat_current_paise"], res["pat_prior_paise"] = pc, pp
+
+    ec, ep = pair(_EXCEPTIONAL_LABELS)
+    res["exceptional_current_paise"] = ec if ec is not None else 0
+    res["exceptional_prior_paise"] = ep if ep is not None else 0
+
+    have = any(v is not None for v in (sc, sp, pc, pp))
+    if have:
+        res["parse_failed"] = False
+        res["attachment_parsed"] = True
+    else:
+        res["reason"] = "TABLE_FOUND_VALUES_UNREADABLE"
     return res
 
-import io # Ensure io is imported
+
+__all__ = ["extract_text", "parse_period", "extract_financials",
+           "detect_unit", "HAS_PDF"]
