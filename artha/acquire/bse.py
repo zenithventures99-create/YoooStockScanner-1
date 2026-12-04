@@ -1,29 +1,36 @@
-"""BSE adapter: curl_cffi only (urllib=403). Handles 'No Record Found!' string response."""
+"""BSE adapter: plain urllib + official XML feed. No impersonation."""
 from __future__ import annotations
 import time
+import urllib.error
+import urllib.request
+import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
+
 from . import parser
 
-try:
-    from curl_cffi import requests as cffi
-except ImportError:
-    cffi = None
-
-IST = timezone(timedelta(hours=5, minutes=30))
-_H = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-      "Referer": "https://www.bseindia.com/", "Accept": "application/json"}
-_CAP, _DEADLINE = 6, 120
+_UA = {"User-Agent": "ProjectArtha/1.0 (official-filing research)", "Accept": "*/*"}
+_TIMEOUT = 25
+_CAP = 10
+_DEADLINE = 180
+_FEED = "https://www.bseindia.com/data/xml/announcements.xml"
 
 
-def _dt(v):
-    if not v:
-        return None
-    for fmt in ("%d-%m-%Y %H:%M:%S", "%d-%m-%Y", "%d-%b-%Y %H:%M:%S", "%d-%b-%Y"):
-        try:
-            return datetime.strptime(str(v).strip(), fmt).replace(tzinfo=IST)
-        except ValueError:
-            continue
+def _get(url: str) -> Optional[bytes]:
+    try:
+        req = urllib.request.Request(url, headers=_UA)
+        with urllib.request.urlopen(req, timeout=_TIMEOUT) as r:
+            return r.read() if r.status == 200 else None
+    except Exception: return None
+
+
+def _dt(v: str) -> Optional[datetime]:
+    if not v: return None
+    v = v.strip()
+    for fmt in ("%d-%m-%Y %H:%M:%S", "%d-%m-%Y", "%d-%b-%Y %H:%M:%S", "%d-%b-%Y",
+                "%a, %d %b %Y %H:%M:%S %z"):
+        try: return datetime.strptime(v, fmt).replace(tzinfo=timezone.utc)
+        except ValueError: continue
     return None
 
 
@@ -31,93 +38,88 @@ def _cursor(state, key, now):
     cp = state.checkpoints.setdefault("acquire_cursor", {})
     dt = None
     if cp.get(key):
-        try:
-            dt = datetime.fromisoformat(cp[key])
-        except ValueError:
-            dt = None
-    if dt is None or dt > now:
-        dt = now - timedelta(hours=24)
+        try: dt = datetime.fromisoformat(cp[key])
+        except ValueError: dt = None
+    if dt is None or dt > now: dt = now - timedelta(hours=24)
     return dt
 
 
-def fetch_announcements(now, state):
-    if cffi is None:
-        return {"events": [], "detail": "curl_cffi missing", "fetched": 0}
+def _rss_items(body: bytes) -> List[Dict[str, str]]:
+    try: root = ET.fromstring(body)
+    except Exception: return []
+    out = []
+    for it in root.iter("item"):
+        def tx(tag):
+            el = it.find(tag)
+            return (el.text or "").strip() if el is not None and el.text else ""
+        link = tx("link")
+        if not link:
+            enc = it.find("enclosure")
+            if enc is not None: link = enc.get("url", "")
+        out.append({"title": tx("title"), "link": link, "pub": tx("pubDate"),
+                    "guid": tx("guid"), "desc": tx("description")})
+    return out
+
+
+def _fetch_pdf(url: str) -> Optional[Dict[str, Any]]:
+    body = _get(url)
+    if body is None or len(body) < 1000: return None
+    p = parser.extract_text(body)
+    return {"body": body, "text": p.get("text", ""), "sha": p.get("artefact_sha256"),
+            "parsed": p.get("attachment_parsed", False)}
+
+
+def fetch_announcements(now: datetime, state: Any) -> Dict[str, Any]:
     since = _cursor(state, "bse", now)
     start = time.time()
-    out = []
-    try:
-        s = cffi.Session(impersonate="chrome124")
-        d_to = now.strftime("%Y%m%d")
-        d_prev = since.strftime("%Y%m%d")
-        url = ("https://api.bseindia.com/BseIndiaAPI/api/AnnGetData/w?pageno=1&strCat=-1"
-               "&strPrevDate={}&strScrip=&strSearch=P&strToDate={}&strType=C".format(d_prev, d_to))
-        r = s.get(url, headers=_H, timeout=20, impersonate="chrome124")
-        if r.status_code != 200:
-            return {"events": [], "detail": "HTTP {}".format(r.status_code), "fetched": 0}
-        
-        # BSE returns "No Record Found!" as a plain string when empty
-        try:
-            data = r.json()
-        except ValueError:
-            data = None
-        
-        if isinstance(data, str):
-            # "No Record Found!" or similar string response
-            rows = []
-        elif isinstance(data, list):
-            rows = data
-        elif isinstance(data, dict):
-            rows = data.get("Table", [])
-        else:
-            rows = []
-        
-        if isinstance(rows, dict):
-            rows = [rows]
-        
+    out: List[dict] = []
+    seen_urls: set = set()
+    seen_total = 0
+    ok = True
+    detail_parts: List[str] = []
+
+    body = _get(_FEED)
+    if body is None:
+        ok = False; detail_parts.append("feed_unreachable")
+    else:
+        items = _rss_items(body)
+        seen_total = len(items)
         n = 0
-        for it in rows if isinstance(rows, list) else []:
-            if time.time() - start > _DEADLINE or n >= _CAP:
-                break
-            dt = _dt(it.get("dt") or it.get("DateTime"))
-            if dt is None or dt < since:
-                continue
-            subj = str(it.get("Subject") or it.get("subject") or "")
-            if not subj:
-                continue
-            mod = "RESULTS_SURGE" if ("result" in subj.lower() or "financial" in subj.lower()) else "BIG_ORDERS"
-            att = it.get("attachmentname") or it.get("ATTACHMENTNAME") or ""
-            aurl = "https://www.bseindia.com/xml-data/corpfiling/AttachLive/" + att if att else ""
-            ev = {"module": mod, "issuer": it.get("companyname") or it.get("CompanyName"),
-                  "company_name": it.get("companyname"), "nse_symbol": None,
-                  "bse_code": str(it.get("Scrip_Code") or it.get("scripcode") or "") or None,
-                  "source_url": aurl, "event_timestamp": dt.isoformat() if dt else None,
-                  "text": subj, "attachment_parsed": False, "artefact_sha256": None,
-                  "retrieved_at": now.isoformat(), "issuer_in_artefact": False}
-            if aurl:
-                try:
-                    pr = s.get(aurl, headers=_H, timeout=20, impersonate="chrome124")
-                    if pr.status_code == 200:
-                        p = parser.extract_text(pr.content)
-                        ev["text"] = subj + "\n" + p["text"]
-                        ev["artefact_sha256"] = p["artefact_sha256"]
-                        ev["attachment_parsed"] = p["attachment_parsed"]
-                        ev["issuer_in_artefact"] = bool(ev["issuer"]) and str(ev["issuer"]).lower() in p["text"].lower()
-                        if mod == "RESULTS_SURGE":
-                            f = parser.extract_financials(p["text"], pr.content)
-                            ev["period"] = None
-                            ev["prior_period"] = None
-                            ev["pat_definition"] = "PAT"
-                            ev["revenue_metric"] = f.get("revenue_metric")
-                            ev["is_financial_sector"] = f.get("is_financial_sector")
-                            ev["restated"] = False
-                            for k in ("sales_current_paise", "sales_prior_paise", "pat_current_paise",
-                                      "pat_prior_paise", "exceptional_current_paise", "exceptional_prior_paise"):
-                                ev[k] = f.get(k)
-                except Exception:
-                    pass
+        for it in items:
+            if time.time() - start > _DEADLINE or n >= _CAP: break
+            pub = _dt(it.get("pub"))
+            if pub is None or pub < since: continue
+            link = it.get("link", "")
+            if not link: continue
+            if link in seen_urls: continue
+            seen_urls.add(link)
+            subj = (it.get("title") + " " + it.get("desc")).lower()
+            mod = "RESULTS_SURGE" if ("result" in subj or "financial" in subj) else "BIG_ORDERS"
+            ev = {"module": mod, "issuer": it.get("title", "").split("\n")[0].strip(),
+                  "company_name": it.get("title", "").split("\n")[0].strip(),
+                  "nse_symbol": None, "bse_code": None, "source_url": link,
+                  "event_timestamp": pub.isoformat() if pub else None,
+                  "text": it.get("title", ""), "attachment_parsed": False,
+                  "artefact_sha256": None, "retrieved_at": now.isoformat(),
+                  "issuer_in_artefact": False}
+            pdf = _fetch_pdf(link)
+            if pdf is not None:
+                ev["text"] = it.get("title", "") + "\n" + pdf["text"]
+                ev["artefact_sha256"] = pdf["sha"]
+                ev["attachment_parsed"] = pdf["parsed"]
+                ev["issuer_in_artefact"] = bool(ev["issuer"]) and ev["issuer"].lower() in pdf["text"].lower()
+                if mod == "RESULTS_SURGE":
+                    f = parser.extract_financials(pdf["text"], pdf["body"])
+                    ev["period"] = None; ev["prior_period"] = None
+                    ev["pat_definition"] = "PAT"
+                    ev["revenue_metric"] = f.get("revenue_metric")
+                    ev["basis"] = f.get("basis")
+                    for k in ("sales_current_paise", "sales_prior_paise", "pat_current_paise",
+                              "pat_prior_paise", "exceptional_current_paise", "exceptional_prior_paise"):
+                        ev[k] = f.get(k)
             out.append(ev); n += 1
-        state.checkpoints.setdefault("acquire_cursor", {})["bse"] = now.isoformat()
-        return {"events": out, "detail": "ok since {}".format(since.date()), "fetched": len(out)}
-    except Exception as exc:
-        return {"events": out, "detail": "{}: {}".format(type(exc).__name__, str(exc)[:120]), "fetched": len(out)}
+
+    state.checkpoints.setdefault("acquire_cursor", {})["bse"] = now.isoformat()
+    detail = "; ".join(detail_parts) if detail_parts else "ok since {}".format(since.date())
+    return {"events": out, "ok": ok, "complete": True, "detail": detail,
+            "fetched": len(out), "seen": seen_total}
