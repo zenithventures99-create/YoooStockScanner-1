@@ -1,10 +1,10 @@
-name: Inspect And Test
+name: Inspect Validate Harvest
 on: workflow_dispatch
 permissions: contents: read
 jobs:
   inspect:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -12,19 +12,28 @@ jobs:
       - name: Byte-exact inventory
         run: |
           echo "=== TREE ==="; find . -path ./.git -prune -o -type f -print | sort
-          echo "=== UNDERSCORE / NAME CHECK ==="
+          echo "=== GITHUB DIRS ==="; ls -la | grep -i github || true
+          echo "=== UNDERSCORE DAMAGE CHECK ==="
           grep -rn "from future\|def init(\|^all =\|if name ==\|type(exc).name\|send_operator_alert\|pk(ev)" --include=*.py . || echo NONE
-          echo "=== REQUIREMENTS ==="; cat requirements.txt; echo "---"; cat requirements-dev.txt
-          echo "=== PARSER PUBLIC API ==="; grep -n "^def \|^import \|^from " artha/acquire/parser.py
-          echo "=== ENGINES INIT TAIL ==="; tail -30 artha/engines/__init__.py
-          echo "=== WORKFLOW DIRS ==="; ls -la | grep -i github
+          echo "=== REQUIREMENTS ==="; cat requirements.txt
+          echo "=== PARSER API ==="; grep -n "^def \|^import \|^from " artha/acquire/parser.py
+          echo "=== ENGINES INIT TAIL ==="; tail -25 artha/engines/__init__.py
       - name: Install
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements-dev.txt
       - name: Import smoke
         run: |
-          python -c "import artha, artha.scanner, artha.engines.big_orders, artha.engines.results_surge; print('IMPORTS OK')"
-          python -c "from artha.acquire import parser; print('parser API:', [n for n in dir(parser) if not n.startswith('_')])"
+          python -c "import artha.scanner, artha.engines.big_orders, artha.engines.results_surge; print('IMPORTS OK')"
+          python -c "from artha.acquire import parser as p; print('PARSER API:', sorted(n for n in dir(p) if not n.startswith('_')))"
       - name: Tests
         run: python -m pytest -q --tb=short || true
+      - name: Validate sources and harvest fixtures
+        run: python scripts/inspect_sources.py
+      - name: Upload fixtures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: official-filings
+          path: fixtures_download/
+          if-no-files-found: warn
