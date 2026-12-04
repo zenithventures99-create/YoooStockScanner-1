@@ -170,26 +170,35 @@ class StateData:
             if mine is None:
                 self.checkpoints[source] = cp
                 continue
+            # A checkpoint is a cursor: its fields (pubdate, guid, …) are
+            # atomic. We must never stitch the watermark of one cursor to the
+            # identifier of another, or the next scan silently skips or replays
+            # events. Pick the newer cursor wholesale; pull only missing keys
+            # from the loser via setdefault.
             if isinstance(mine, dict) and isinstance(cp, dict):
-                merged = dict(mine)
-                for k, v in cp.items():
-                    cur = merged.get(k)
-                    if cur is None:
-                        merged[k] = v
-                    elif isinstance(cur, str) and isinstance(v, str):
-                        merged[k] = max(cur, v)      # ISO timestamps sort correctly
-                    elif isinstance(cur, dict) and isinstance(v, dict):
-                        ct = cur.get("t", cur.get("pubdate", 0))
-                        vt = v.get("t", v.get("pubdate", 0))
-                        if vt > ct:
-                            merged[k] = v
-                    else:
-                        merged[k] = v
-                self.checkpoints[source] = merged
+                mine_wm = mine.get("pubdate", "")
+                cp_wm = cp.get("pubdate", "")
+                if not isinstance(mine_wm, str):
+                    mine_wm = ""
+                if not isinstance(cp_wm, str):
+                    cp_wm = ""
+                if cp_wm > mine_wm:
+                    merged = dict(cp)
+                    for k, v in mine.items():
+                        merged.setdefault(k, v)
+                    self.checkpoints[source] = merged
+                elif cp_wm == mine_wm:
+                    merged = dict(mine)
+                    for k, v in cp.items():
+                        merged.setdefault(k, v)
+                    self.checkpoints[source] = merged
+                # else: mine_wm > cp_wm — keep mine unchanged.
             elif isinstance(mine, str) and isinstance(cp, str):
                 self.checkpoints[source] = max(mine, cp)
-            else:
+            elif isinstance(cp, dict):
+                # mine is non-dict, cp is dict — prefer dict (canonical shape).
                 self.checkpoints[source] = cp
+            # else: mine is dict, cp is str — keep mine (canonical shape).
         existing = {(o.get("source_id"), o.get("timestamp")) for o in self.source_outages}
         for outage in other.source_outages:
             key = (outage.get("source_id"), outage.get("timestamp"))
