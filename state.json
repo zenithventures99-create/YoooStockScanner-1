@@ -131,9 +131,16 @@
       "outcome": "REVIEW_REQUIRED",
       "reason": "NO_INR_ORDER_VALUE_ROLE",
       "recorded_at": "2026-12-04T09:13:24.213519+00:00"
+    },
+    "c58c207850102257d62a8272fdeca5eb4ffedd73437e0820a2cf871fbc641c97": {
+      "event_id": "c58c207850102257d62a8272fdeca5eb4ffedd73437e0820a2cf871fbc641c97",
+      "module": "BIG_ORDERS",
+      "outcome": "REVIEW_REQUIRED",
+      "reason": "NO_INR_ORDER_VALUE_ROLE",
+      "recorded_at": "2026-12-04T09:13:31.686969+00:00"
     }
   },
-  "revision": 35,
+  "revision": 36,
   "schema_version": "1.0",
   "seq_counters": {},
   "source_outages": []
