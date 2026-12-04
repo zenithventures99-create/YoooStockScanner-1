@@ -166,7 +166,29 @@ class StateData:
             for date, seq in dates.items():
                 bucket[date] = max(bucket.get(date, 0), seq)
         for source, cp in other.checkpoints.items():
-            if source not in self.checkpoints or cp.get("pubdate", "") > self.checkpoints[source].get("pubdate", ""):
+            mine = self.checkpoints.get(source)
+            if mine is None:
+                self.checkpoints[source] = cp
+                continue
+            if isinstance(mine, dict) and isinstance(cp, dict):
+                merged = dict(mine)
+                for k, v in cp.items():
+                    cur = merged.get(k)
+                    if cur is None:
+                        merged[k] = v
+                    elif isinstance(cur, str) and isinstance(v, str):
+                        merged[k] = max(cur, v)      # ISO timestamps sort correctly
+                    elif isinstance(cur, dict) and isinstance(v, dict):
+                        ct = cur.get("t", cur.get("pubdate", 0))
+                        vt = v.get("t", v.get("pubdate", 0))
+                        if vt > ct:
+                            merged[k] = v
+                    else:
+                        merged[k] = v
+                self.checkpoints[source] = merged
+            elif isinstance(mine, str) and isinstance(cp, str):
+                self.checkpoints[source] = max(mine, cp)
+            else:
                 self.checkpoints[source] = cp
         existing = {(o.get("source_id"), o.get("timestamp")) for o in self.source_outages}
         for outage in other.source_outages:
