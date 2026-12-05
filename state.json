@@ -2,8 +2,8 @@
   "alerts": {},
   "checkpoints": {
     "acquire_cursor": {
-      "bse": "2026-12-05T14:38:37.012417+05:30",
-      "nse": "2026-12-05T14:38:37.012417+05:30"
+      "bse": "2026-12-05T15:23:03.205707+05:30",
+      "nse": "2026-12-05T15:23:03.205707+05:30"
     },
     "mcap_cache": {
       "ARSHIYA": {
@@ -30,7 +30,7 @@
   },
   "coverage": {},
   "events": {},
-  "last_run_utc": "2026-12-05T09:08:36.915835+00:00",
+  "last_run_utc": "2026-12-05T09:53:03.063114+00:00",
   "manual_actions": [],
   "rejections": {},
   "reviews": {
@@ -382,7 +382,7 @@
       "module": "RESULTS_SURGE",
       "outcome": "REVIEW_REQUIRED",
       "reason": "IDENTITY_INCOMPLETE",
-      "recorded_at": "2026-12-05T09:08:48.945752+00:00"
+      "recorded_at": "2026-12-05T09:53:17.343866+00:00"
     },
     "6e9636e3ae0f409af2b757619ae6162029a28a91dfd66c2e31beb17285af9b21": {
       "event_id": "6e9636e3ae0f409af2b757619ae6162029a28a91dfd66c2e31beb17285af9b21",
@@ -630,7 +630,7 @@
       "recorded_at": "2026-12-05T09:08:56.861464+00:00"
     }
   },
-  "revision": 143,
+  "revision": 144,
   "schema_version": "1.0",
   "seq_counters": {},
   "source_outages": []
