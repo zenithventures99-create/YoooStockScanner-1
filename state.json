@@ -34,6 +34,13 @@
   "manual_actions": [],
   "rejections": {},
   "reviews": {
+    "02f238c38200555c171db19d181c25dd170e192441c4dd658e06f0e8a86a27ed": {
+      "event_id": "02f238c38200555c171db19d181c25dd170e192441c4dd658e06f0e8a86a27ed",
+      "module": "BIG_ORDERS",
+      "outcome": "REVIEW_REQUIRED",
+      "reason": "SOURCE_UNVERIFIED",
+      "recorded_at": "2026-12-05T06:57:10.982513+00:00"
+    },
     "0331a7986530afbe13cd6087ab5cc030573c124d6b288178d0da270446eee29e": {
       "event_id": "0331a7986530afbe13cd6087ab5cc030573c124d6b288178d0da270446eee29e",
       "module": "RESULTS_SURGE",
@@ -252,7 +259,7 @@
       "recorded_at": "2026-12-04T09:13:35.524302+00:00"
     }
   },
-  "revision": 53,
+  "revision": 54,
   "schema_version": "1.0",
   "seq_counters": {},
   "source_outages": []
