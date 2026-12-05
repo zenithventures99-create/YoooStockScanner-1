@@ -1,0 +1,28 @@
+{
+  "events": [
+    {
+      "module": "RESULTS_SURGE",
+      "issuer": "TEST COMPANY LTD",
+      "source_url": "https://www.nseindia.com/test",
+      "event_timestamp": "2026-12-05T10:00:00+05:30",
+      "artefact_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "retrieved_at": "2026-12-05T10:00:00+05:30",
+      "issuer_in_artefact": true,
+      "attachment_parsed": true,
+      "period": {"fy_start": 2025, "fy_end": 2026, "quarter": 3, "basis": "CONSOLIDATED"},
+      "prior_period": {"fy_start": 2024, "fy_end": 2025, "quarter": 3, "basis": "CONSOLIDATED"},
+      "pat_definition": "PAT",
+      "revenue_metric": "REVENUE_FROM_OPERATIONS",
+      "is_financial_sector": false,
+      "restated": false,
+      "sales_current_paise": 300000000000,
+      "sales_prior_paise": 100000000000,
+      "pat_current_paise": 30000000000,
+      "pat_prior_paise": 10000000000,
+      "exceptional_current_paise": 0,
+      "exceptional_prior_paise": 0,
+      "mcap_paise": 1500000000000,
+      "mcap_as_of": "2026-12-05T10:00:00+05:30"
+    }
+  ]
+}
