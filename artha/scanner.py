@@ -1,3 +1,4 @@
+
 """Master orchestrator for Project Artha. Exit codes: 0 clean LIVE, 1 fixture/failure, 2 degraded, 3 lock/corrupt."""
 from __future__ import annotations
 import json, os, sys
@@ -173,7 +174,8 @@ def main():
     dry = os.environ.get("DRY_RUN", "1") == "1"
     fx = os.environ.get("FIXTURES_PATH")
     mode = "FIXTURE" if fx else "LIVE"
-    if not dry:
+    # FIX: Only force LIVE mode if we aren't dry running AND we don't have a test file
+    if not dry and not fx:
         mode = "LIVE"
     code, rep = run(os.environ.get("POLICY_PATH", "config/policy.json"),
                     os.environ.get("STATE_PATH", "state.json"), fx, dry_run=dry, mode=mode)
