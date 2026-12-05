@@ -585,7 +585,7 @@
       "module": "BIG_ORDERS",
       "outcome": "REVIEW_REQUIRED",
       "reason": "SOURCE_UNVERIFIED",
-      "recorded_at": "2026-12-05T08:42:01.753511+00:00"
+      "recorded_at": "2026-12-05T09:02:49.851600+00:00"
     },
     "fb11a90b83dbfe5560c77e4b3421b68a8e82cc8f87cc08eb415fc87cf6a4af7b": {
       "event_id": "fb11a90b83dbfe5560c77e4b3421b68a8e82cc8f87cc08eb415fc87cf6a4af7b",
@@ -595,7 +595,7 @@
       "recorded_at": "2026-12-05T09:02:38.773710+00:00"
     }
   },
-  "revision": 122,
+  "revision": 123,
   "schema_version": "1.0",
   "seq_counters": {},
   "source_outages": []
