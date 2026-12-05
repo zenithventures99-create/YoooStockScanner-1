@@ -32,4 +32,4 @@ def acquire_events(now: datetime, state: Any) -> AcquisitionResult:
         if ev.get("mcap_paise") is None:
             ev["mcap_paise"] = market.get_market_cap_paise(ev.get("nse_symbol"), state)
         ev.setdefault("mcap_as_of", now.isoformat())
-    return AcquisitionResult(events=events, source_status=status)
+    return AcquisitionResult(events=events, source_status=status) 
