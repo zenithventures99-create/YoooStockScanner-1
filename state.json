@@ -216,6 +216,13 @@
       "reason": "AMBIGUOUS_ORDER_EVIDENCE",
       "recorded_at": "2026-12-04T09:13:29.381727+00:00"
     },
+    "2b4159abe821499d8c0d61c2f1f1fa7ef594e7d852cd0e824a44ea450a2b47d2": {
+      "event_id": "2b4159abe821499d8c0d61c2f1f1fa7ef594e7d852cd0e824a44ea450a2b47d2",
+      "module": "BIG_ORDERS",
+      "outcome": "REVIEW_REQUIRED",
+      "reason": "SOURCE_UNVERIFIED",
+      "recorded_at": "2026-12-05T09:02:43.777473+00:00"
+    },
     "340a988fa4518da31014c602717b6ff99c7aa243e6d4fac9014c5cbf52011a6f": {
       "event_id": "340a988fa4518da31014c602717b6ff99c7aa243e6d4fac9014c5cbf52011a6f",
       "module": "BIG_ORDERS",
@@ -560,7 +567,7 @@
       "recorded_at": "2026-12-05T09:02:38.773710+00:00"
     }
   },
-  "revision": 117,
+  "revision": 118,
   "schema_version": "1.0",
   "seq_counters": {},
   "source_outages": []
