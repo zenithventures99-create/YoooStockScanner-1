@@ -1,4 +1,7 @@
-"""Shared acquisition primitives: IST time, HTTP, feeds, windows, cursors, metrics."""
+"""Shared acquisition primitives: IST time, HTTP, feeds, windows, cursors, metrics.
+
+Cursor invariant: never advance past a record that has not been accounted for.
+"""
 from __future__ import annotations
 
 import json
@@ -16,7 +19,6 @@ UA = {
     "Accept": "*/*",
     "Accept-Language": "en-US,en;q=0.9",
 }
-
 _NAIVE = ("%d-%b-%Y %H:%M:%S", "%d-%b-%Y %H:%M", "%d-%b-%Y",
           "%d-%m-%Y %H:%M:%S", "%d-%m-%Y %H:%M", "%d-%m-%Y",
           "%Y-%m-%d %H:%M:%S", "%Y-%m-%d")
