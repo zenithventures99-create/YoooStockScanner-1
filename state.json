@@ -2,8 +2,8 @@
   "alerts": {},
   "checkpoints": {
     "acquire_cursor": {
-      "bse": "2026-12-11T00:28:06.219040+05:30",
-      "nse": "2026-12-11T00:28:06.219040+05:30"
+      "bse": "2026-12-11T00:32:36.105140+05:30",
+      "nse": "2026-12-11T00:32:36.105140+05:30"
     },
     "mcap_cache": {
       "ARSHIYA": {
@@ -30,7 +30,7 @@
   },
   "coverage": {},
   "events": {},
-  "last_run_utc": "2026-12-10T18:58:06.090009+00:00",
+  "last_run_utc": "2026-12-10T19:02:35.997097+00:00",
   "manual_actions": [],
   "rejections": {},
   "reviews": {
@@ -1134,7 +1134,7 @@
       "recorded_at": "2026-12-10T18:12:08.975324+00:00"
     }
   },
-  "revision": 270,
+  "revision": 271,
   "schema_version": "1.0",
   "seq_counters": {},
   "source_outages": []
