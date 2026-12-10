@@ -37,6 +37,7 @@ LIM_MULTI_YEAR = "MULTI_YEAR_UNADJUSTED"
 OFFICIAL_SOURCE_ALLOWLIST = frozenset({
     "www.bseindia.com", "api.bseindia.com", "www.nseindia.com",
     "nsearchives.nseindia.com", "archives.nseindia.com",
+    "nsearchives.nseindia.in", "archives.nseindia.in",
 })
 
 _ATTRIB_RE = re.compile(r"attributable|our\s+share|company'?s\s+share|our\s+portion", re.IGNORECASE)
