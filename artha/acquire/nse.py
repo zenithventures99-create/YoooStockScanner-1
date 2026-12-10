@@ -1,6 +1,5 @@
-"""NSE acquisition: official JSON APIs (primary) + RSS (fallback).
-Plain urllib only. No impersonation. Honest ok/complete. Cursor never
-advances past unprocessed records.
+"""NSE adapter: RSS primary (recent items), JSON fallback (historical).
+Plain urllib only. No impersonation. Honest ok/complete/truncated.
 """
 from __future__ import annotations
 
@@ -20,15 +19,19 @@ _TIMEOUT = 25
 _DEADLINE = 200
 _CAP = 40
 
+# RSS feeds (recent items only)
+_ANN_RSS = "https://nsearchives.nseindia.com/content/RSS/Online_announcements.xml"
+_RES_RSS = "https://nsearchives.nseindia.com/content/RSS/Integrated_Filing_Financials.xml"
+
+# JSON APIs (historical dumps — fallback only)
 _ANN_API = "https://www.nseindia.com/api/corporate-announcements?index=equities"
 _FIN_API = "https://www.nseindia.com/api/corporates-financial-results?index=equities&period=Quarterly"
-_ANN_RSS = "https://nsearchives.nseindia.com/content/RSS/Online_announcements.xml"
 
-ORDER_KW = ("order received", "award of order", "notification of award",
-            "letter of intent", "large order", "order for procurement",
-            "awarding of order", "bagged an order", "letter of award",
-            "repeat order", "additional order", "contract award",
-            "contract order", "work order")
+_ORDER_KW = ("order received", "award of order", "notification of award",
+             "letter of intent", "large order", "order for procurement",
+             "awarding of order", "bagged an order", "letter of award",
+             "repeat order", "additional order", "contract award",
+             "contract order", "work order")
 
 _Q = {6: (1, 0), 9: (2, 0), 12: (3, 0), 3: (4, -1)}
 
@@ -47,12 +50,12 @@ def _get(url: str) -> Tuple[Optional[bytes], str]:
 
 
 def dt_ist(v: Any) -> Optional[datetime]:
-    """Exchange-native strings are IST. Never stamp them UTC."""
     if not v:
         return None
     s = str(v).strip()
     for f in ("%d-%b-%Y %H:%M:%S", "%d-%b-%Y", "%d-%m-%Y %H:%M:%S",
-              "%Y-%m-%d %H:%M:%S", "%d-%m-%Y"):
+              "%Y-%m-%d %H:%M:%S", "%d-%m-%Y",
+              "%a, %d %b %Y %H:%M:%S %z", "%Y-%m-%dT%H:%M:%S%z"):
         try:
             return datetime.strptime(s, f).replace(tzinfo=IST)
         except ValueError:
@@ -108,7 +111,6 @@ def _cursor(state: Any, key: str, now: datetime) -> datetime:
 
 def _advance(state: Any, key: str, processed: List[datetime],
              unprocessed: bool, now: datetime) -> None:
-    """Advance only to the oldest processed record when work was truncated."""
     cp = state.checkpoints.setdefault("acquire_cursor", {})
     if unprocessed and processed:
         cp[key] = min(processed).isoformat()
@@ -130,23 +132,32 @@ def _json_rows(body: bytes) -> Tuple[List[dict], bool]:
     return [], False
 
 
-def _rss(body: bytes) -> Tuple[List[dict], bool]:
+def _rss_items(body: bytes) -> List[Dict[str, str]]:
     try:
         root = ET.fromstring(body)
     except Exception:
-        return [], False
+        return []
     out = []
     for it in root.iter("item"):
         def tx(t):
-            e = it.find(t)
-            return (e.text or "").strip() if e is not None and e.text else ""
+            el = it.find(t)
+            return (el.text or "").strip() if el is not None and el.text else ""
         link = tx("link")
         if not link:
             enc = it.find("enclosure")
             link = enc.get("url", "") if enc is not None else ""
-        out.append({"title": tx("title"), "link": link,
-                    "pub": tx("pubDate"), "desc": tx("description")})
-    return out, True
+        out.append({"title": tx("title"), "link": link, "pub": tx("pubDate"),
+                    "guid": tx("guid"), "desc": tx("description")})
+    return out
+
+
+def _fetch_pdf(url: str) -> Optional[Dict[str, Any]]:
+    body, _ = _get(url)
+    if body is None or len(body) < 1000:
+        return None
+    p = parser.extract_text(body)
+    return {"body": body, "text": p.get("text", ""), "sha": p.get("artefact_sha256"),
+            "parsed": p.get("attachment_parsed", False)}
 
 
 def fetch_announcements(now: datetime, state: Any) -> Dict[str, Any]:
@@ -159,106 +170,124 @@ def fetch_announcements(now: datetime, state: Any) -> Dict[str, Any]:
     notes: List[str] = []
     api_ok = True
 
-    # ---------- BIG_ORDERS : announcements ----------
-    body, err = _get(_ANN_API)
-    rows: List[dict] = []
+    # ========== BIG_ORDERS: RSS primary, JSON fallback ==========
+    body, err = _get(_ANN_RSS)
+    ann_items: List[dict] = []
     if body is None:
-        api_ok = False
-        notes.append("ann_api:" + err)
-        body, err2 = _get(_ANN_RSS)
-        if body is None:
-            notes.append("ann_rss:" + err2)
-        else:
-            items, ok = _rss(body)
-            if not ok:
-                notes.append("ann_rss_parse_failed")
-            seen += len(items)
-            rows = [{"sm_name": i["title"].split("\n")[0].strip(),
-                     "attchmntFile": i["link"], "attchmntText": i["desc"],
-                     "desc": i["title"], "an_dt": i["pub"], "symbol": None}
-                    for i in items]
-            notes.append("ann_via_rss_fallback")
-    else:
-        rows, ok = _json_rows(body)
-        if not ok:
+        notes.append("ann_rss:" + err)
+        body2, err2 = _get(_ANN_API)
+        if body2 is None:
             api_ok = False
-            notes.append("ann_api_parse_failed")
-        seen += len(rows)
+            notes.append("ann_api:" + err2)
+        else:
+            rows, ok = _json_rows(body2)
+            if not ok:
+                api_ok = False
+                notes.append("ann_api_parse_failed")
+            else:
+                ann_items = [{"sm_name": r.get("sm_name") or r.get("company_name"),
+                              "attchmntFile": r.get("attchmntFile") or r.get("attFilePath"),
+                              "attchmntText": r.get("attchmntText") or r.get("desc"),
+                              "desc": r.get("desc"), "an_dt": r.get("an_dt") or r.get("sort_date"),
+                              "symbol": r.get("symbol")} for r in rows]
+                notes.append("ann_via_json_fallback")
+    else:
+        ann_items = _rss_items(body)
 
-    for r in rows:
-        if time.time() - start > _DEADLINE or len(events) >= _CAP:
+    seen += len(ann_items)
+    n = 0
+    for it in ann_items:
+        if time.time() - start > _DEADLINE or n >= _CAP:
             truncated = True
             break
-        ts = dt_ist(r.get("an_dt") or r.get("sort_date"))
+        ts = dt_ist(it.get("an_dt") or it.get("pub"))
         if ts is None or ts < since:
             continue
-        text = "{} {}".format(r.get("attchmntText") or "", r.get("desc") or "")
-        if not any(k in text.lower() for k in ORDER_KW):
+        text = "{} {}".format(it.get("attchmntText") or "", it.get("desc") or "").lower()
+        if not any(k in text for k in _ORDER_KW):
             continue
-        url = r.get("attchmntFile") or r.get("attFilePath") or ""
+        url = it.get("attchmntFile") or it.get("link") or ""
         if not url:
             continue
         proc.append(ts)
         events.append({
             "module": "BIG_ORDERS",
-            "issuer": r.get("sm_name"), "company_name": r.get("sm_name"),
-            "nse_symbol": (r.get("symbol") or "").strip() or None,
-            "sector": r.get("smIndustry"), "bse_code": None,
-            "source_url": url, "exchange_ann_id": r.get("seq_id"),
+            "issuer": it.get("sm_name") or it.get("title", "").split("\n")[0].strip(),
+            "company_name": it.get("sm_name") or it.get("title", "").split("\n")[0].strip(),
+            "nse_symbol": (it.get("symbol") or "").strip() or None,
+            "sector": it.get("smIndustry"), "bse_code": None,
+            "source_url": url, "exchange_ann_id": it.get("seq_id") or it.get("guid"),
             "event_timestamp": ts.isoformat(), "announcement_dt": ts.isoformat(),
-            "text": text, "attachment_parsed": False, "artefact_sha256": None,
+            "text": it.get("attchmntText") or it.get("title", ""),
+            "attachment_parsed": False, "artefact_sha256": None,
             "retrieved_at": now.isoformat(), "retrieved_dt": now.isoformat(),
             "issuer_in_artefact": False,
             "financial_data_source": "NSE corporate announcement",
         })
+        n += 1
 
-    # ---------- RESULTS_SURGE : financial results ----------
-    body, err = _get(_FIN_API)
+    # ========== RESULTS_SURGE: RSS primary, JSON fallback ==========
+    body, err = _get(_RES_RSS)
+    res_items: List[dict] = []
     if body is None:
-        api_ok = False
-        notes.append("fin_api:" + err)
-        frows: List[dict] = []
-    else:
-        frows, ok = _json_rows(body)
-        if not ok:
+        notes.append("res_rss:" + err)
+        body2, err2 = _get(_FIN_API)
+        if body2 is None:
             api_ok = False
-            notes.append("fin_api_parse_failed")
-    seen += len(frows)
+            notes.append("fin_api:" + err2)
+        else:
+            rows, ok = _json_rows(body2)
+            if not ok:
+                api_ok = False
+                notes.append("fin_api_parse_failed")
+            else:
+                res_items = rows
+                notes.append("fin_via_json_fallback")
+    else:
+        res_items = _rss_items(body)
 
-    for r in frows:
-        if time.time() - start > _DEADLINE or len(events) >= _CAP:
+    seen += len(res_items)
+    m = 0
+    for it in res_items:
+        if time.time() - start > _DEADLINE or m >= _CAP:
             truncated = True
             break
-        ts = dt_ist(r.get("broadCastDate") or r.get("filingDate"))
+        ts = dt_ist(it.get("pub") or it.get("broadCastDate") or it.get("filingDate"))
         if ts is None or ts < since:
             continue
-        p = period_from_to_date(r.get("toDate"))
-        b = basis_of(r.get("consolidated"))
-        if p is None or b is None:
+        # RSS items have title like "Company Name\nRELATING TO:..."
+        title = it.get("title", "")
+        desc = it.get("desc", "")
+        link = it.get("link", "")
+        if not link.lower().endswith((".pdf", ".xml")):
             continue
-        url = r.get("xbrl") or ""
-        if not url:
+        period = period_from_to_date(title)
+        if period is None:
+            period = period_from_to_date(desc)
+        basis = basis_of(title)
+        if period is None or basis is None:
             continue
         proc.append(ts)
         events.append({
             "module": "RESULTS_SURGE",
-            "issuer": r.get("companyName"), "company_name": r.get("companyName"),
-            "nse_symbol": (r.get("symbol") or "").strip() or None,
-            "sector": r.get("industry"), "bse_code": None,
-            "source_url": url, "exchange_ann_id": r.get("seqNumber"),
+            "issuer": title.split("\n")[0].strip() if title else None,
+            "company_name": title.split("\n")[0].strip() if title else None,
+            "nse_symbol": None, "sector": None, "bse_code": None,
+            "source_url": link, "exchange_ann_id": it.get("guid"),
             "event_timestamp": ts.isoformat(), "announcement_dt": ts.isoformat(),
-            "period": dict(p, basis=b),
-            "prior_period": {"fy_start": p["fy_start"] - 1, "fy_end": p["fy_start"],
-                             "quarter": p["quarter"], "basis": b},
-            "accounting_basis": b,
-            "is_financial_sector": is_financial_sector(r.get("bank"), r.get("reInd"), r.get("indAs")),
-            "audited": r.get("audited"), "pat_definition": "PAT",
+            "period": dict(period, basis=basis),
+            "prior_period": {"fy_start": period["fy_start"] - 1, "fy_end": period["fy_start"],
+                             "quarter": period["quarter"], "basis": basis},
+            "accounting_basis": basis,
+            "is_financial_sector": None,
+            "audited": None, "pat_definition": "PAT",
             "revenue_metric": None, "restated": False,
             "attachment_parsed": False, "artefact_sha256": None,
             "retrieved_at": now.isoformat(), "retrieved_dt": now.isoformat(),
             "issuer_in_artefact": False,
             "financial_data_source": "NSE integrated filing XBRL",
         })
+        m += 1
 
     _advance(state, "nse", proc, truncated, now)
     detail = "; ".join(notes) if notes else "ok"
