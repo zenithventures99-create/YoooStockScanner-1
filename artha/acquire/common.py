@@ -16,6 +16,7 @@ UA = {
     "Accept": "*/*",
     "Accept-Language": "en-US,en;q=0.9",
 }
+
 _NAIVE = ("%d-%b-%Y %H:%M:%S", "%d-%b-%Y %H:%M", "%d-%b-%Y",
           "%d-%m-%Y %H:%M:%S", "%d-%m-%Y %H:%M", "%d-%m-%Y",
           "%Y-%m-%d %H:%M:%S", "%Y-%m-%d")
@@ -32,6 +33,7 @@ ORDER_KW = ("order received", "award of order", "notification of award",
 
 
 def parse_dt(v: Any) -> Optional[datetime]:
+    """Exchange-native naive strings are IST. Offset-bearing strings are honoured."""
     if v is None:
         return None
     if isinstance(v, datetime):
@@ -70,6 +72,7 @@ def http_get(url: str, timeout: int = 30) -> Tuple[Any, Optional[bytes], str]:
 
 
 def rss_items(body: bytes) -> Tuple[List[dict], bool]:
+    """Returns (items, parse_ok). parse_ok=False must never be reported as empty."""
     try:
         root = ET.fromstring(body)
     except Exception:
@@ -191,6 +194,7 @@ def advance_cursor(state: Any, source: str,
                    truncated: bool, now: datetime,
                    feed_oldest: Optional[datetime],
                    feed_newest: Optional[datetime]) -> None:
+    """Never advance to wall-clock now. Hold back behind anything unprocessed."""
     b = _bucket(state)
     rec = dict(b.get(source) or {})
     prev = parse_dt(rec.get("watermark"))
