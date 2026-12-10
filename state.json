@@ -2,8 +2,8 @@
   "alerts": {},
   "checkpoints": {
     "acquire_cursor": {
-      "bse": "2026-12-11T00:32:36.105140+05:30",
-      "nse": "2026-12-11T00:32:36.105140+05:30"
+      "bse": "2026-12-11T01:16:48.848578+05:30",
+      "nse": "2026-12-11T01:16:48.848578+05:30"
     },
     "mcap_cache": {
       "ARSHIYA": {
@@ -30,7 +30,7 @@
   },
   "coverage": {},
   "events": {},
-  "last_run_utc": "2026-12-10T19:02:35.997097+00:00",
+  "last_run_utc": "2026-12-10T19:46:48.793423+00:00",
   "manual_actions": [],
   "rejections": {},
   "reviews": {
@@ -923,6 +923,13 @@
       "reason": "NO_INR_ORDER_VALUE_ROLE",
       "recorded_at": "2026-12-04T09:13:31.686969+00:00"
     },
+    "c6aeefd4a513f02c6bcd9e3c3cbded453e2d0df688d679f8a22eb732c6dc23c8": {
+      "event_id": "c6aeefd4a513f02c6bcd9e3c3cbded453e2d0df688d679f8a22eb732c6dc23c8",
+      "module": "RESULTS_SURGE",
+      "outcome": "REVIEW_REQUIRED",
+      "reason": "IDENTITY_INCOMPLETE",
+      "recorded_at": "2026-12-10T19:46:51.393658+00:00"
+    },
     "c8fd567663530bd79374204fc46afd3975053f69b588f5b28eb31336c76c58f1": {
       "event_id": "c8fd567663530bd79374204fc46afd3975053f69b588f5b28eb31336c76c58f1",
       "module": "BIG_ORDERS",
@@ -1134,7 +1141,7 @@
       "recorded_at": "2026-12-10T18:12:08.975324+00:00"
     }
   },
-  "revision": 271,
+  "revision": 272,
   "schema_version": "1.0",
   "seq_counters": {},
   "source_outages": []
