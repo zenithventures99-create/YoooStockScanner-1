@@ -9,7 +9,7 @@ on:
         required: true
         default: 'DRY_RUN'
         type: choice
-        options: [DRY_RUN, LIVE]
+        options: [DRY_RUN, FIXTURE, LIVE]
 
 permissions:
   contents: write
@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      
+
       - name: Install Dependencies
         run: |
           pip install -r requirements.txt
@@ -37,7 +37,10 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           STATE_BRANCH: artha-state
           POLICY_PATH: config/policy.approved.json # Use approved policy
-          DRY_RUN: ${{ github.event.inputs.mode == 'LIVE' && '0' || '1' }}
+          # dry_run=True for DRY_RUN and for scheduled runs (no input). FIXTURE and LIVE send real alerts.
+          DRY_RUN: ${{ (github.event.inputs.mode == 'FIXTURE' || github.event.inputs.mode == 'LIVE') && '0' || '1' }}
+          # FIXTURES_PATH only set for FIXTURE mode (one-off test of the full alert pipeline).
+          FIXTURES_PATH: ${{ github.event.inputs.mode == 'FIXTURE' && 'tests/fixtures/qualifying_test.json' || '' }}
         run: python -m artha.scanner
 
       - name: Commit State
