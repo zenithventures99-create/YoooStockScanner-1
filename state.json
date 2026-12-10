@@ -30,7 +30,7 @@
   },
   "coverage": {},
   "events": {},
-  "last_run_utc": "2026-12-05T14:29:48.135349+00:00",
+  "last_run_utc": "2026-12-10T13:54:01.255666+00:00",
   "manual_actions": [],
   "rejections": {},
   "reviews": {
@@ -917,7 +917,7 @@
       "recorded_at": "2026-12-05T10:22:03.740134+00:00"
     }
   },
-  "revision": 220,
+  "revision": 221,
   "schema_version": "1.0",
   "seq_counters": {},
   "source_outages": []
