@@ -102,7 +102,7 @@ def run(policy_path, state_path, fixtures_path=None, *, dry_run=True, mode="FIXT
                     rep["acquisition_status"] = ACQ_ON
                     rep["operational_scan"] = True
                     rep["coverage_alerts"] = list(ob.state.checkpoints.get("acq_alerts") or [])
-                    rep["pending_documents"] = len(ob.state.checkpoints.get("pending_docs") or {})
+                    rep["pending_documents"] = len(ob.state.checkpoints.get("pending_documents") or [])
                     for a in rep["coverage_alerts"]:
                         _send_operator_alert(a)
                     for name, st in rep["source_status"].items():
