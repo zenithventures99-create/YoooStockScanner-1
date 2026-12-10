@@ -100,7 +100,15 @@ def evaluate_results_surge(event, policy, outbox, event_id, identity_status):
         trigger = "BOTH" if (s_ok and p_ok) else ("SALES" if s_ok else "PROFIT")
         outbox.record_event(event_id, "RESULTS_SURGE", QUALIFIED, {
             "trigger": trigger, "sales_growth": sg, "pat_growth": pg,
-            "loss_to_profit": l2p, "restated": event.get("restated", False)})
+            "sales_trigger": s_ok, "pat_trigger": p_ok,
+            "pat_floor_status": "PASS" if floor is True else "NOT CONFIGURED",
+            "mcap_status": "PASS",
+            "cross_source_verification": "NOT VERIFIED",
+            "restatement_status": "RESTATED" if event.get("restated") else "UNKNOWN",
+            "data_completeness": "PARTIAL",
+            "loss_to_profit": l2p, "restated": event.get("restated", False),
+            "limitations": [],
+        })
         return QUALIFIED
     if sg is None or pg is None:
         outbox.record_event(event_id, "RESULTS_SURGE", NOT_EVALUABLE, {"reason": "TRIGGER_UNKNOWN"})
