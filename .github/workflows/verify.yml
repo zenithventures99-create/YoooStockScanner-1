@@ -1,0 +1,48 @@
+name: Verify Acquisition
+on: workflow_dispatch
+permissions: contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -r requirements-dev.txt
+      - name: Unit tests
+        if: always()
+        run: python -m pytest -q --tb=short || true
+      - name: Live acquisition + XBRL tag discovery
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, urllib.request, collections
+          from datetime import datetime, timedelta, timezone
+          from artha.acquire import nse
+          from artha.state import StateData
+          IST=timezone(timedelta(hours=5,minutes=30))
+          now=datetime.now(IST); st=StateData()
+          st.checkpoints["acquire_cursor"]={"nse":(now-timedelta(hours=72)).isoformat(),
+                                          "bse":(now-timedelta(hours=72)).isoformat()}
+          r=nse.fetch_announcements(now,st)
+          print("NSE ok=%s complete=%s seen=%s fetched=%s truncated=%s"%(
+              r["ok"],r["complete"],r["seen"],r["fetched"],r["truncated"]))
+          print("detail:",r["detail"])
+          for e in r["events"][:6]:
+              print(" ",e["module"],e["nse_symbol"],e["event_timestamp"],e["source_url"][:95])
+          xb=[e["source_url"] for e in r["events"] if e["source_url"].endswith(".xml")]
+          if xb:
+              import xml.etree.ElementTree as ET
+              req=urllib.request.Request(xb[0],headers={"User-Agent":"ProjectArtha/1.0"})
+              raw=urllib.request.urlopen(req,timeout=30).read()
+              root=ET.fromstring(raw)
+              c=collections.Counter(el.tag.split('}')[-1] for el in root.iter()
+                                    if el.get('contextRef'))
+              print("XBRL FACT TAGS:",c.most_common(40))
+              for el in list(root.iter())[:0]: pass
+              for el in root.iter():
+                  if el.get('contextRef') and el.text and el.text.strip()[:1].isdigit():
+                      print("FACT",el.tag.split('}')[-1],el.get('contextRef'),
+                            el.get('unitRef'),el.get('decimals'),el.text.strip())
+          PY
