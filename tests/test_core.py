@@ -294,6 +294,7 @@ def test_src_04_allowlist_shipped():
     assert src.OFFICIAL_SOURCE_ALLOWLIST == frozenset({
         "www.bseindia.com", "api.bseindia.com", "www.nseindia.com",
         "nsearchives.nseindia.com", "archives.nseindia.com",
+        "nsearchives.nseindia.in", "archives.nseindia.in",
     })
 
 def test_src_05_search_url_not_filing():
