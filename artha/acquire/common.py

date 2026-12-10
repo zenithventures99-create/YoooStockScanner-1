@@ -28,7 +28,8 @@ ORDER_KW = ("order received", "award of order", "notification of award",
             "letter of intent", "large order", "order for procurement",
             "awarding of order", "bagged an order", "letter of award",
             "repeat order", "additional order", "contract award",
-            "contract order", "work order", "purchase order", "letter of acceptance")
+            "contract order", "work order", "purchase order",
+            "letter of acceptance")
 
 
 def parse_dt(v: Any) -> Optional[datetime]:
@@ -165,7 +166,8 @@ class Metrics:
 
     def to_dict(self) -> dict:
         d = dict(self.__dict__)
-        d["detail"] = "; ".join(self.notes)[:220] or "ok"
+        d["detail"] = ("; ".join(self.notes)[:220] or "ok") + \
+                      " | window {}".format(self.window_start[:19])
         d["fetched"] = self.enqueued
         d["seen"] = self.discovered
         return d
@@ -182,13 +184,16 @@ def scan_window(state: Any, source: str, now: datetime,
     if wm is None or wm > now:
         start = now - timedelta(hours=max_lookback_h)
     else:
-        start = max(wm - timedelta(hours=overlap_h), now - timedelta(hours=max_lookback_h))
+        start = max(wm - timedelta(hours=overlap_h),
+                    now - timedelta(hours=max_lookback_h))
     return start, now
 
 
-def advance_cursor(state: Any, source: str, processed: List[datetime],
-                   unprocessed: List[datetime], truncated: bool, now: datetime,
-                   feed_oldest: Optional[datetime], feed_newest: Optional[datetime]) -> None:
+def advance_cursor(state: Any, source: str,
+                   processed: List[datetime], unprocessed: List[datetime],
+                   truncated: bool, now: datetime,
+                   feed_oldest: Optional[datetime],
+                   feed_newest: Optional[datetime]) -> None:
     """Never advance to wall-clock now. Hold back behind anything unprocessed."""
     b = _bucket(state)
     rec = dict(b.get(source) or {})
@@ -225,12 +230,16 @@ def detect_anomalies(state: Any, source: str, m: Metrics, now: datetime) -> List
     out: List[str] = []
     if not m.ok:
         out.append("{}:SOURCE_UNREACHABLE".format(source))
-    if m.discovered > 0 and m.retrieved == 0 and m.enqueued > 0:
+    if m.rej_bad_date:
+        out.append("{}:UNPARSEABLE_DATES {}".format(source, m.rej_bad_date))
+    if m.enqueued > 0 and m.retrieved == 0:
         out.append("{}:RETRIEVAL_TOTAL_FAILURE".format(source))
     if m.truncated:
         out.append("{}:TRUNCATED_CURSOR_HELD".format(source))
     if m.parse_failed and m.parse_failed >= max(1, m.retrieved):
         out.append("{}:PARSE_TOTAL_FAILURE".format(source))
+    if m.unresolved:
+        out.append("{}:UNRESOLVED {}".format(source, m.unresolved))
     rows = [r for r in (state.checkpoints.get("acq_hist", {}).get(source) or [])
             if r.get("hour") == now.hour and r.get("ok")]
     if len(rows) >= 5:
@@ -240,5 +249,5 @@ def detect_anomalies(state: Any, source: str, m: Metrics, now: datetime) -> List
             out.append("{}:VOLUME_COLLAPSE {} vs median {}".format(source, m.discovered, med))
     newest = parse_dt(m.feed_newest)
     if newest is not None and (now - newest) > timedelta(hours=6) and 9 <= now.hour < 16:
-        out.append("{}:STALE_FEED newest={}".format(source, m.feed_newest))
-    return out 
+        out.append("{}:STALE_FEED newest={}".format(source, m.feed_newest[:19]))
+    return out
