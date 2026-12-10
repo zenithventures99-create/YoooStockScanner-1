@@ -20,6 +20,21 @@ jobs:
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
+
+      - name: File diagnostics
+        if: always()
+        run: |
+          echo "=== artha/acquire contents (disk) ==="
+          ls -la artha/acquire/ || echo "DIR MISSING"
+          echo "=== tracked by git (is it committed?) ==="
+          git ls-files artha/acquire/ || echo "NOTHING TRACKED"
+          echo "=== any common file anywhere ==="
+          find . -iname '*common*' -not -path './.git/*' || echo NONE
+          echo "=== import test ==="
+          python3 -c "import artha.acquire.common as c; print('COMMON OK', c.__file__)" || true
+          echo "=== pending key check ==="
+          grep -n "pending_doc" artha/scanner.py || echo "NO PENDING REFS FOUND"
+
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
 
