@@ -95,6 +95,17 @@ def event_identity(module, issuer, source_url, period_key, text, event_timestamp
     return (IDENTITY_VERIFIED if verified else IDENTITY_INCOMPLETE), h.hexdigest()
 
 
+def exchange_event_identity(module, exchange, exchange_ann_id, period_key):
+    """Stable identity from the exchange's own ID. Immune to PDF text drift."""
+    h = hashlib.sha256()
+    for part in (module, exchange or "", str(exchange_ann_id or ""), period_key or ""):
+        h.update(str(part).encode("utf-8"))
+    verified = bool(exchange and exchange_ann_id)
+    if module == "RESULTS_SURGE" and not period_key:
+        verified = False
+    return (IDENTITY_VERIFIED if verified else IDENTITY_INCOMPLETE), h.hexdigest()
+
+
 def verify_source_authority(source_url, artefact_sha256, retrieved_at,
                             issuer_in_artefact, attachment_parsed):
     reasons = []
@@ -223,5 +234,5 @@ __all__ = ["IDENTITY_VERIFIED", "IDENTITY_INCOMPLETE", "SOURCE_VERIFIED",
            "AMB_CURRENCY_NOT_EXPLICIT", "AMB_FOREIGN_CURRENCY",
            "AMB_ATTACHMENT_NOT_PARSED", "LIM_MULTI_YEAR",
            "OFFICIAL_SOURCE_ALLOWLIST", "Mention", "OrderEvidence",
-           "event_identity", "verify_source_authority", "is_filing_shaped",
+           "event_identity", "exchange_event_identity", "verify_source_authority", "is_filing_shaped",
            "extract_order_evidence"]
