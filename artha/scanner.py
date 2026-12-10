@@ -101,6 +101,10 @@ def run(policy_path, state_path, fixtures_path=None, *, dry_run=True, mode="FIXT
                     events, rep["source_status"] = r.events, r.source_status
                     rep["acquisition_status"] = ACQ_ON
                     rep["operational_scan"] = True
+                    rep["coverage_alerts"] = list(ob.state.checkpoints.get("acq_alerts") or [])
+                    rep["pending_documents"] = len(ob.state.checkpoints.get("pending_docs") or {})
+                    for a in rep["coverage_alerts"]:
+                        _send_operator_alert(a)
                     for name, st in rep["source_status"].items():
                         if not st.get("ok"):
                             _send_operator_alert("Source {} failed: {}".format(name, st.get("detail", "")))
@@ -123,10 +127,19 @@ def run(policy_path, state_path, fixtures_path=None, *, dry_run=True, mode="FIXT
                                            (MODULE_BO, big_orders, "evaluate_big_orders")):
                 for ev in [e for e in events if e.get("module") == loop_mod]:
                     rep["events_processed"] += 1
-                    ist_, eid = sources.event_identity(
-                        loop_mod, ev.get("issuer"), ev.get("source_url"),
-                        _pk(ev) if loop_mod == MODULE_RS else None,
-                        ev.get("text", ""), ev.get("event_timestamp"))
+                    pk = _pk(ev) if loop_mod == MODULE_RS else None
+                    if ev.get("exchange_ann_id"):
+                        ist_, eid = sources.exchange_event_identity(
+                            loop_mod, ev.get("exchange"), ev.get("exchange_ann_id"), pk)
+                        _li, legacy = sources.event_identity(
+                            loop_mod, ev.get("issuer"), ev.get("source_url"), pk,
+                            ev.get("text", ""), ev.get("event_timestamp"))
+                        if ob.is_duplicate(legacy):
+                            continue
+                    else:
+                        ist_, eid = sources.event_identity(
+                            loop_mod, ev.get("issuer"), ev.get("source_url"), pk,
+                            ev.get("text", ""), ev.get("event_timestamp"))
                     if ob.is_duplicate(eid):
                         continue
                     out = getattr(eng, fn_name)(ev, pol, ob, eid, ist_)
@@ -164,7 +177,9 @@ def run(policy_path, state_path, fixtures_path=None, *, dry_run=True, mode="FIXT
     code = 0
     if mode == "FIXTURE" or rep["failures"]:
         code = 1
-    if rep["source_status"] and not all(s.get("ok") for s in rep["source_status"].values()):
+    if rep["source_status"] and not all(
+            s.get("ok") and s.get("complete") and not s.get("truncated")
+            for s in rep["source_status"].values()):
         code = 2
     return code, rep
 
@@ -183,4 +198,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main()) 
+    sys.exit(main())
