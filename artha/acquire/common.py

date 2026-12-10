@@ -241,4 +241,4 @@ def detect_anomalies(state: Any, source: str, m: Metrics, now: datetime) -> List
     newest = parse_dt(m.feed_newest)
     if newest is not None and (now - newest) > timedelta(hours=6) and 9 <= now.hour < 16:
         out.append("{}:STALE_FEED newest={}".format(source, m.feed_newest))
-    return out
+    return out 
