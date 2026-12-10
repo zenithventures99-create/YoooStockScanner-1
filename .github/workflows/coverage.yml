@@ -1,0 +1,42 @@
+name: Coverage Audit
+on: workflow_dispatch
+permissions: contents: read
+concurrency: { group: artha-coverage, cancel-in-progress: false }
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -r requirements-dev.txt
+      - name: Regression locks
+        if: always()
+        run: python -m pytest tests/test_acquire.py -q --tb=short || true
+      - name: Full suite
+        if: always()
+        run: python -m pytest -q --tb=short || true
+      - name: Wide-window coverage audit
+        if: always()
+        run: |
+          python - <<'PY'
+          import json
+          from datetime import datetime, timedelta, timezone
+          from artha.acquire import acquire_events
+          from artha.state import StateData
+          IST = timezone(timedelta(hours=5, minutes=30))
+          now = datetime.now(IST); st = StateData()
+          st.checkpoints["acq_v2"] = {s: {"watermark": (now - timedelta(hours=72)).isoformat()}
+                                      for s in ("nse", "bse")}
+          r = acquire_events(now, st)
+          for s, v in r.source_status.items():
+              print(s, json.dumps(v, indent=2, default=str))
+          print("ALERTS:", st.checkpoints.get("acq_alerts"))
+          print("PENDING:", len(st.checkpoints.get("pending_docs") or {}))
+          print("CURSORS:", json.dumps(st.checkpoints.get("acq_v2"), indent=2))
+          print("EVENTS:", len(r.events))
+          for e in r.events[:8]:
+              print(" ", e["module"], e.get("nse_symbol"), e.get("bse_code"),
+                    e["event_timestamp"], e["source_url"][:90])
+          PY
