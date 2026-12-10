@@ -108,9 +108,9 @@ def run(policy_path, state_path, fixtures_path=None, *, dry_run=True, mode="FIXT
                     for name, st in rep["source_status"].items():
                         if not st.get("ok"):
                             _send_operator_alert("Source {} failed: {}".format(name, st.get("detail", "")))
-                except ImportError:
+                except ImportError as imp_exc:
                     rep["acquisition_status"] = ACQ_UN
-                    rep["failures"].append("ACQUISITION_UNAVAILABLE")
+                    rep["failures"].append("ACQUISITION_UNAVAILABLE: {}".format(imp_exc))
                     _send_operator_alert("Acquisition module missing")
                     ob.save()
                     return 1, rep
