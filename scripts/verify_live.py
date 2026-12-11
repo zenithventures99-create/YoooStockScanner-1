@@ -1,58 +1,28 @@
-"""Permitted-HTTP source validation + live acquisition + XBRL schema discovery.
-No impersonation. 403 is reported, never bypassed. Prints disambiguation so one
-log reveals which bytes are actually on disk.
+"""Decisive source probes + live acquisition. Plain urllib, no impersonation.
+Answers: (A) does NSE results JSON accept date ranges? (B) why is PAT null in
+XBRL and is a prior-year quarter context present? (C) does the BSE XML item
+carry the announcement subject in <description>?
 """
 from __future__ import annotations
 
-import collections
-import hashlib
-import os
+import json
 import sys
 import traceback
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
+from collections import Counter
 from datetime import datetime, timedelta, timezone
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, ROOT)
-
-UA = {"User-Agent": "ProjectArtha/1.0 (official-filing research)", "Accept": "*/*"}
 IST = timezone(timedelta(hours=5, minutes=30))
+UA = {"User-Agent": "ProjectArtha/1.0 (official-filing research)", "Accept": "*/*"}
+FIN = ("https://www.nseindia.com/api/corporates-financial-results"
+       "?index=equities&period=Quarterly")
+RES_RSS = "https://nsearchives.nseindia.com/content/RSS/Integrated_Filing_Financials.xml"
+BSE = "https://www.bseindia.com/data/xml/announcements.xml"
 
 
-def sha(path):
-    try:
-        with open(path, "rb") as fh:
-            return hashlib.sha256(fh.read()).hexdigest()[:12]
-    except OSError:
-        return "MISSING"
-
-
-def disambiguate():
-    print("=" * 100)
-    print("DISAMBIGUATION (which bytes are live on disk)")
-    print("=" * 100)
-    for f in ("artha/acquire/nse.py", "artha/acquire/bse.py",
-              "artha/acquire/__init__.py", "artha/acquire/parser.py",
-              "artha/engines/__init__.py", "requirements.txt"):
-        p = os.path.join(ROOT, f)
-        exists = os.path.isfile(p)
-        print("{:<34} sha={} exists={}".format(f, sha(p), exists))
-    nse = os.path.join(ROOT, "artha/acquire/nse.py")
-    if os.path.isfile(nse):
-        txt = open(nse, encoding="utf-8").read()
-        print("nse.py uses JSON API:", "_ANN_API" in txt or "api/corporate-announcements" in txt)
-        print("nse.py has results RSS fallback:", "Integrated_Filing_Financials" in txt)
-        print("nse.py returns 'truncated':", '"truncated"' in txt)
-    par = os.path.join(ROOT, "artha/acquire/parser.py")
-    if os.path.isfile(par):
-        ptxt = open(par, encoding="utf-8").read()
-        print("parser.py has extract_text:", "def extract_text" in ptxt)
-        print("parser.py has parse_period:", "def parse_period" in ptxt)
-
-
-def get(url, timeout=30):
+def get(url, timeout=40):
     try:
         req = urllib.request.Request(url, headers=UA)
         with urllib.request.urlopen(req, timeout=timeout) as r:
@@ -60,109 +30,155 @@ def get(url, timeout=30):
     except urllib.error.HTTPError as e:
         return e.code, b""
     except Exception as e:
-        return "ERR", str(e)[:120].encode()
+        return "ERR:" + type(e).__name__, b""
 
 
-def items(body):
-    try:
-        root = ET.fromstring(body)
-    except Exception:
-        return []
-    out = []
+def local(tag):
+    return tag.split("}")[-1]
+
+
+def probe_a():
+    print("=" * 90)
+    print("A) NSE results JSON: date-range support")
+    variants = [
+        ("baseline", FIN),
+        ("dec2026", FIN + "&from_date=01-12-2026&to_date=12-12-2026"),
+        ("dec2025", FIN + "&from_date=01-12-2025&to_date=12-12-2025"),
+        ("camel", FIN + "&fromDate=01-12-2025&toDate=12-12-2025"),
+    ]
+    for label, u in variants:
+        st, body = get(u)
+        if not body:
+            print("  {:<8} HTTP {}  no body".format(label, st))
+            continue
+        try:
+            d = json.loads(body)
+            rows = d if isinstance(d, list) else d.get("data", [])
+        except Exception:
+            print("  {:<8} HTTP {}  unparseable".format(label, st))
+            continue
+        dates = sorted(str(r.get("broadCastDate") or "") for r in rows
+                       if isinstance(r, dict))
+        print("  {:<8} HTTP {} rows={:<5} oldest={} newest={}".format(
+            label, st, len(rows),
+            dates[0][:20] if dates else "-", dates[-1][:20] if dates else "-"))
+
+
+def probe_b():
+    print("=" * 90)
+    print("B) XBRL: full contexts + every profit/revenue/exceptional fact")
+    st, body = get(RES_RSS)
+    if not body:
+        print("  RSS HTTP", st)
+        return
+    root = ET.fromstring(body)
+    urls = []
     for it in root.iter("item"):
-        def tx(t):
-            el = it.find(t)
-            return (el.text or "").strip() if el is not None and el.text else ""
-        link = tx("link")
-        if not link:
-            enc = it.find("enclosure")
-            link = enc.get("url", "") if enc is not None else ""
-        out.append({"title": tx("title"), "link": link, "pub": tx("pubDate"),
-                    "guid": tx("guid"), "desc": tx("description")})
-    return out
-
-
-def schema_probe(label, url, n=2):
-    st, body = get(url)
-    print("\n--- {} --- {} -> HTTP {} ({} bytes)".format(label, url[:78], st, len(body)))
-    if not body:
-        return
-    its = items(body)
-    print("items:", len(its))
-    for it in its[:n]:
-        print("  title:", it["title"][:90])
-        print("  link :", it["link"][:110])
-        print("  pub  :", it["pub"], "| guid:", it["guid"][:40])
-
-
-def xbrl_tags(url):
-    st, body = get(url, timeout=40)
-    print("\n--- XBRL {} -> HTTP {} ({} bytes)".format(url[:78], st, len(body)))
-    if not body:
-        return
-    try:
-        root = ET.fromstring(body)
-    except Exception as e:
-        print("  parse error:", type(e).__name__, str(e)[:80])
-        return
-    c = collections.Counter(el.tag.split("}")[-1] for el in root.iter() if el.get("contextRef"))
-    print("  FACT TAGS:", c.most_common(30))
-    shown = 0
-    for el in root.iter():
-        if el.get("contextRef") and el.text and el.text.strip()[:1].isdigit():
-            print("  FACT", el.tag.split("}")[-1], "| ctx=", el.get("contextRef"),
-                  "| unit=", el.get("unitRef"), "| dec=", el.get("decimals"),
-                  "| val=", el.text.strip())
-            shown += 1
-            if shown >= 12:
+        el = it.find("link")
+        if el is not None and el.text and el.text.strip().endswith(".xml"):
+            urls.append(el.text.strip())
+    print("  candidates:", len(urls))
+    for u in urls[:2]:
+        print("-" * 90)
+        print(" ", u[:110])
+        st, raw = get(u)
+        if not raw:
+            print("   HTTP", st)
+            continue
+        try:
+            r = ET.fromstring(raw)
+        except Exception as e:
+            print("   parse error", type(e).__name__)
+            continue
+        print("   ALL CONTEXTS:")
+        for el in r.iter():
+            if local(el.tag) != "context":
+                continue
+            s = e2 = i2 = None
+            dims = []
+            for sub in el.iter():
+                ln = local(sub.tag)
+                if ln == "startDate":
+                    s = (sub.text or "").strip()
+                elif ln == "endDate":
+                    e2 = (sub.text or "").strip()
+                elif ln == "instant":
+                    i2 = (sub.text or "").strip()
+                elif ln in ("explicitMember", "typedMember"):
+                    dims.append((sub.text or "").strip())
+            print("     {:<26} {} -> {} inst={} dims={}".format(
+                el.get("id") or "?", s or "-", e2 or "-", i2 or "-",
+                ",".join(x for x in dims if x) or "none"))
+        print("   PROFIT / REVENUE / EXCEPTIONAL FACTS (all contexts):")
+        n = 0
+        for el in r.iter():
+            ln = local(el.tag)
+            low = ln.lower()
+            if not ("profit" in low or "revenuefromoperations" in low
+                    or "exceptional" in low):
+                continue
+            txt = (el.text or "").strip()
+            if not txt or not el.get("contextRef"):
+                continue
+            print("     {:<52} ctx={:<22} unit={:<12} val={}".format(
+                ln[:52], el.get("contextRef"), el.get("unitRef") or "-", txt[:28]))
+            n += 1
+            if n >= 40:
                 break
-    ctxs = collections.Counter(el.get("contextRef") for el in root.iter() if el.get("contextRef"))
-    print("  CONTEXTS:", ctxs.most_common(12))
+        print("   unit defs:", {el.get("id"): [m.text for m in el.iter()
+                                               if local(m.tag) == "measure"]
+                                for el in r.iter() if local(el.tag) == "unit"})
+
+
+def probe_c():
+    print("=" * 90)
+    print("C) BSE XML raw items (is <description> the subject?)")
+    st, body = get(BSE)
+    if not body:
+        print("  HTTP", st)
+        return
+    root = ET.fromstring(body)
+    n = 0
+    for it in root.iter("item"):
+        print("-" * 90)
+        print(ET.tostring(it, encoding="unicode")[:800])
+        n += 1
+        if n >= 3:
+            break
 
 
 def live():
-    print("\n" + "=" * 100)
-    print("LIVE ACQUISITION (plain urllib)")
-    print("=" * 100)
+    print("=" * 90)
+    print("LIVE ACQUISITION SUMMARY")
     try:
+        sys.path.insert(0, ".")
         from artha.acquire import nse, bse
         from artha.state import StateData
     except Exception:
-        print("IMPORT FAILED:\n" + traceback.format_exc())
+        print("IMPORT FAILED:")
+        print(traceback.format_exc())
         return
     now = datetime.now(IST)
     st = StateData()
-    st.checkpoints["acquire_cursor"] = {
-        "nse": (now - timedelta(hours=72)).isoformat(),
-        "bse": (now - timedelta(hours=72)).isoformat()}
+    st.checkpoints["acq_v2"] = {
+        s: {"watermark": (now - timedelta(hours=72)).isoformat()}
+        for s in ("nse", "bse")}
     for name, fn in (("nse", nse.fetch_announcements), ("bse", bse.fetch_announcements)):
         try:
             r = fn(now, st)
-            print("{} ok={} complete={} seen={} fetched={} detail={}".format(
-                name, r.get("ok"), r.get("complete"), r.get("seen"),
-                r.get("fetched"), str(r.get("detail"))[:120]))
-            for e in (r.get("events") or [])[:8]:
-                print("   ", e.get("module"), e.get("nse_symbol"),
-                      str(e.get("event_timestamp"))[:19], str(e.get("source_url"))[:80])
-            xb = [e["source_url"] for e in (r.get("events") or [])
-                  if str(e.get("source_url", "")).endswith(".xml")]
-            if xb:
-                xbrl_tags(xb[0])
+            print("{} ok={} complete={} seen={} fetched={} parsed={} figures={} "
+                  "pead={} bo={}".format(
+                      name, r.get("ok"), r.get("complete"), r.get("seen"),
+                      r.get("fetched"), r.get("parsed"), r.get("figures"),
+                      r.get("pead"), r.get("bo")))
         except Exception:
-            print("{} RAISED:\n{}".format(name, traceback.format_exc()))
-
-
-def main():
-    disambiguate()
-    schema_probe("NSE Integrated_Filing_Financials (RESULTS source)",
-                 "https://nsearchives.nseindia.com/content/RSS/Integrated_Filing_Financials.xml")
-    schema_probe("NSE Online_announcements (ORDERS source)",
-                 "https://nsearchives.nseindia.com/content/RSS/Online_announcements.xml")
-    schema_probe("BSE announcements",
-                 "https://www.bseindia.com/data/xml/announcements.xml")
-    live()
-    print("\nDone. Any HTTP 403 above is a real access limit; it is reported, not bypassed.")
+            print("{} RAISED:".format(name))
+            print(traceback.format_exc())
 
 
 if __name__ == "__main__":
-    main()
+    probe_a()
+    probe_b()
+    probe_c()
+    live()
+    print("Done. 403s are reported, never bypassed.")
