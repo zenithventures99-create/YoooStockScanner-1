@@ -1,8 +1,5 @@
-"""XBRL reader for Indian exchange integrated filings.
-
-Fail-closed. A figure is returned only when element identity, unit and
-period context are all unambiguous. describe() dumps the real taxonomy
-so mappings can be CONFIRMED rather than assumed.
+"""XBRL reader for Indian exchange integrated filings. Fail-closed.
+describe() dumps the real taxonomy so element mappings can be CONFIRMED.
 """
 from __future__ import annotations
 
@@ -15,8 +12,6 @@ from typing import Any, Dict, List, Optional, Tuple
 from .. import financials as fin
 
 _Q = {6: (1, 0), 9: (2, 0), 12: (3, 0), 3: (4, -1)}
-
-# HYPOTHESES. Confirmed only by describe() output on real filings.
 _REV = ("revenuefromoperations",)
 _TI = ("totalincome",)
 _PAT = ("profitlossfortheperiod", "profitaftertax",
@@ -24,8 +19,8 @@ _PAT = ("profitlossfortheperiod", "profitaftertax",
 _EXC = ("exceptionalitemsbeforetax", "exceptionalitems")
 
 
-def _local(tag: str) -> str:
-    return tag.split("}")[-1]
+def _local(t: str) -> str:
+    return t.split("}")[-1]
 
 
 def _norm(s: str) -> str:
@@ -73,9 +68,8 @@ def _units(root) -> Dict[str, str]:
         uid = el.get("id")
         if not uid:
             continue
-        measures = [(s.text or "").strip() for s in el.iter()
-                    if _local(s.tag) == "measure"]
-        out[uid] = measures[0] if measures else ""
+        ms = [(s.text or "").strip() for s in el.iter() if _local(s.tag) == "measure"]
+        out[uid] = ms[0] if ms else ""
     return out
 
 
@@ -107,10 +101,10 @@ def _paise(f: dict, units: Dict[str, str]) -> Optional[int]:
         return None
     if f.get("sign") == "-":
         val = -val
-    scale = f.get("scale")
-    if scale:
+    sc = f.get("scale")
+    if sc:
         try:
-            val = val * (Decimal(10) ** int(scale))
+            val = val * (Decimal(10) ** int(sc))
         except (ValueError, InvalidOperation):
             return None
     try:
@@ -125,9 +119,7 @@ def _quarter_ctx(ctxs: Dict[str, dict]) -> Optional[Tuple[str, dict]]:
         if c["dims"] or not c["start"] or not c["end"]:
             continue
         days = (c["end"] - c["start"]).days
-        if not (80 <= days <= 100):
-            continue
-        if c["end"].month not in _Q:
+        if not (80 <= days <= 100) or c["end"].month not in _Q:
             continue
         if best is None or c["end"] > best[1]["end"]:
             best = (cid, c)
@@ -170,17 +162,14 @@ def describe(raw: bytes, limit: int = 40) -> dict:
     root = ET.fromstring(raw)
     ctxs, units, facts = _contexts(root), _units(root), _facts(root)
     return {
-        "contexts": {k: {"start": str(v["start"])[:10],
-                         "end": str(v["end"])[:10],
-                         "instant": str(v["instant"])[:10],
-                         "dims": v["dims"]}
+        "contexts": {k: {"start": str(v["start"])[:10], "end": str(v["end"])[:10],
+                         "instant": str(v["instant"])[:10], "dims": v["dims"]}
                      for k, v in list(ctxs.items())[:20]},
         "units": units,
         "fact_names": sorted({f["name"] for f in facts}),
-        "sample_facts": [{"name": f["name"], "ctx": f["ctx"],
-                          "unit": f["unit"], "decimals": f["decimals"],
-                          "scale": f["scale"], "value": f["text"]}
-                         for f in facts[:limit]],
+        "sample_facts": [{"name": f["name"], "ctx": f["ctx"], "unit": f["unit"],
+                          "decimals": f["decimals"], "scale": f["scale"],
+                          "value": f["text"]} for f in facts[:limit]],
     }
 
 
@@ -213,14 +202,13 @@ def extract(raw: bytes) -> Dict[str, Any]:
     if pri_id:
         res["prior_period"] = {"fy_start": fy - 1, "fy_end": fy, "quarter": q}
     res["basis"] = _basis(ctxs, facts)
-
     metric = "REVENUE_FROM_OPERATIONS"
-    rev_cur = _pick(facts, _REV, cur_id, units)
-    if rev_cur is None:
-        rev_cur = _pick(facts, _TI, cur_id, units)
-        metric = "TOTAL_INCOME" if rev_cur is not None else None
+    rev = _pick(facts, _REV, cur_id, units)
+    if rev is None:
+        rev = _pick(facts, _TI, cur_id, units)
+        metric = "TOTAL_INCOME" if rev is not None else None
     res["revenue_metric"] = metric
-    res["sales_current_paise"] = rev_cur
+    res["sales_current_paise"] = rev
     res["pat_current_paise"] = _pick(facts, _PAT, cur_id, units)
     res["exceptional_current_paise"] = _pick(facts, _EXC, cur_id, units)
     if pri_id:
@@ -228,7 +216,6 @@ def extract(raw: bytes) -> Dict[str, Any]:
         res["sales_prior_paise"] = _pick(facts, names, pri_id, units)
         res["pat_prior_paise"] = _pick(facts, _PAT, pri_id, units)
         res["exceptional_prior_paise"] = _pick(facts, _EXC, pri_id, units)
-
     if res["sales_current_paise"] is not None or res["pat_current_paise"] is not None:
         res["ok"] = True
         if not pri_id:
