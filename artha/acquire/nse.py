@@ -278,10 +278,44 @@ def fetch_announcements(now: datetime, state: Any) -> Dict[str, Any]:
                 ev["text"] = text
                 enqueue(ev, pub)
 
-    # Retrieval
+    # ---- Archive index: (symbol|basis|fy|Qn) -> xbrl url, from the JSON feed ----
+    archive = state.checkpoints.setdefault("pead_archive", {})
+    for r in fin_rows:
+        ap = _period(r.get("toDate"))
+        ab = _basis(r.get("consolidated"))
+        asym = (r.get("symbol") or "").strip().upper()
+        aurl = norm_url(r.get("xbrl"))
+        if ap and ab and asym and aurl:
+            archive["{}|{}|{}|Q{}".format(asym, ab, ap["fy_start"], ap["quarter"])] = aurl
+    if len(archive) > 12000:
+        for k in list(archive)[:len(archive) - 12000]:
+            archive.pop(k, None)
+
+    figs = state.checkpoints.setdefault("pead_figures", {})
+
+    def _load_prior(symbol, basis, period):
+        if not symbol or not basis or not period:
+            return None
+        key = "{}|{}|{}|Q{}".format(symbol.upper(), basis, period["fy_start"] - 1, period["quarter"])
+        if key in figs:
+            return figs[key]
+        url = archive.get(key)
+        if not url or time.time() - t0 > _BUDGET:
+            return None
+        st2, raw2, err2 = http_get(url, timeout=35)
+        if raw2 is None or len(raw2) < 512:
+            return None
+        px = xbrl.extract(raw2)
+        if not px["ok"]:
+            return None
+        rec = {"sales": px["sales_current_paise"], "pat": px["pat_current_paise"],
+               "exc": px["exceptional_current_paise"], "url": url}
+        figs[key] = rec
+        return rec
+
+    # ---- Retrieval ----
     events: List[dict] = []
-    for k in list(queue.keys()):
-        item = queue[k]
+    for k, item in list(queue.items()):
         if item.get("src") != "nse":
             continue
         if time.time() - t0 > _BUDGET:
@@ -305,35 +339,63 @@ def fetch_announcements(now: datetime, state: Any) -> Dict[str, Any]:
                     processed.append(pub)
             continue
         m.retrieved += 1
+
         if ev["module"] == "RESULTS_SURGE" and ev["source_url"].lower().endswith(".xml"):
             import hashlib
             ev["artefact_sha256"] = hashlib.sha256(doc).hexdigest()
             x = xbrl.extract(doc)
             ev["attachment_parsed"] = bool(x["ok"])
             ev["figures_reason"] = x.get("reason") or ""
+            ev["level_of_rounding"] = x.get("level_of_rounding")
+            ev["period_type"] = x.get("period_type")
+            if x.get("symbol"):
+                ev["nse_symbol"] = x["symbol"]
+            if x.get("scrip_code") and x["scrip_code"] != "000000":
+                ev["bse_code"] = x["scrip_code"]
+            if x.get("company_name"):
+                ev["company_name"] = x["company_name"]
+                ev["issuer"] = x["company_name"]
+            if x.get("audited"):
+                ev["audited"] = x["audited"]
             if x["ok"]:
                 m.parsed += 1
             else:
                 m.parse_failed += 1
-            if x.get("period") and not ev.get("period"):
-                b = x.get("basis")
+            b = x.get("basis") or ev.get("accounting_basis")
+            if x.get("period"):
                 ev["period"] = dict(x["period"], basis=b)
-                if x.get("prior_period"):
-                    ev["prior_period"] = dict(x["prior_period"], basis=b)
                 ev["accounting_basis"] = b
-            for kk in ("sales_current_paise", "sales_prior_paise",
-                       "pat_current_paise", "pat_prior_paise",
-                       "exceptional_current_paise", "exceptional_prior_paise"):
+                ev["prior_period"] = {"fy_start": x["period"]["fy_start"] - 1,
+                                      "fy_end": x["period"]["fy_start"],
+                                      "quarter": x["period"]["quarter"], "basis": b}
+            for kk in ("sales_current_paise", "pat_current_paise",
+                       "exceptional_current_paise"):
                 if x.get(kk) is not None:
                     ev[kk] = x[kk]
             if x.get("revenue_metric"):
                 ev["revenue_metric"] = x["revenue_metric"]
-            if ev.get("exceptional_current_paise") is None:
-                ev["exceptional_current_paise"] = 0
-            if ev.get("exceptional_prior_paise") is None:
-                ev["exceptional_prior_paise"] = 0
-            if x.get("sales_current_paise") is not None or x.get("pat_current_paise") is not None:
+            if x.get("pat_owners_current_paise") is not None:
+                ev["pat_owners_current_paise"] = x["pat_owners_current_paise"]
+            if x["ok"]:
                 m.figures += 1
+                cur_key = "{}|{}|{}|Q{}".format(
+                    (ev.get("nse_symbol") or "").upper(), b or "UNKNOWN",
+                    ev["period"]["fy_start"], ev["period"]["quarter"]) if ev.get("period") else None
+                if cur_key:
+                    figs[cur_key] = {"sales": ev.get("sales_current_paise"),
+                                     "pat": ev.get("pat_current_paise"),
+                                     "exc": ev.get("exceptional_current_paise"),
+                                     "url": ev["source_url"]}
+                pr = _load_prior(ev.get("nse_symbol"), b, ev.get("period"))
+                if pr:
+                    ev["sales_prior_paise"] = pr["sales"]
+                    ev["pat_prior_paise"] = pr["pat"]
+                    ev["exceptional_prior_paise"] = pr["exc"]
+                    ev["prior_source_url"] = pr["url"]
+                    ev["yoy_resolved"] = True
+                else:
+                    ev["yoy_resolved"] = False
+                    ev["figures_reason"] = "PRIOR_YEAR_FILING_UNAVAILABLE"
         else:
             p = parser.extract_text(doc)
             ev["artefact_sha256"] = p.get("artefact_sha256")
@@ -355,9 +417,10 @@ def fetch_announcements(now: datetime, state: Any) -> Dict[str, Any]:
                 ev["revenue_metric"] = f.get("revenue_metric")
                 if f.get("basis") and ev.get("period"):
                     ev["period"] = dict(ev["period"], basis=f["basis"])
-                if any(f.get(x2) is not None for x2 in
+                if any(f.get(z) is not None for z in
                        ("sales_current_paise", "pat_current_paise")):
                     m.figures += 1
+
         events.append(ev)
         del queue[k]
         if pub in unaccounted:
@@ -365,6 +428,10 @@ def fetch_announcements(now: datetime, state: Any) -> Dict[str, Any]:
         if pub is not None:
             processed.append(pub)
 
+    if len(figs) > 6000:
+        for kk in list(figs)[:len(figs) - 6000]:
+            figs.pop(kk, None)
+    state.checkpoints["pending_docs"] = queue
     state.checkpoints["nse_known_ids"] = sorted(known)[-8000:]
     fo = min(feeds) if feeds else None
     fn = max(feeds) if feeds else None
@@ -373,7 +440,7 @@ def fetch_announcements(now: datetime, state: Any) -> Dict[str, Any]:
     m.truncated = bool(unaccounted) or m.pending_retry > 0
     m.ok = api_ok or bool(m.paths)
     m.complete = m.ok and not m.truncated
-    advance_cursor(state, "nse", processed, unaccounted, now, fo, fn)
+    advance_cursor(state, "nse", processed, unaccounted, m.truncated, now, fo, fn)
     out = m.to_dict()
     out["events"] = events
     return out
