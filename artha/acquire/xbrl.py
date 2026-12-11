@@ -221,3 +221,10 @@ def extract(raw: bytes) -> Dict[str, Any]:
 
     if rev is not None or res["pat_current_paise"] is not None:
         res["ok"] = True
+        res["reason"] = "NO_YOY_IN_SINGLE_FILING"
+    else:
+        res["reason"] = "CURRENT_FIGURES_UNREADABLE"
+    return res
+
+
+__all__ = ["describe", "extract"]
