@@ -1,12 +1,11 @@
-"""Acquisition package. Shared primitives live HERE (no separate common.py).
-Order matters: helpers are defined before nse/bse are imported, because those
-modules do `from . import <helper>` at their own import time.
+"""Acquisition package. Shared helpers live here; adapters import from '.'.
+Adapters are imported LAZILY inside acquire_events so a broken adapter can
+never block importing artha.acquire.xbrl or other submodules.
 """
 from __future__ import annotations
 
 import json
 import re
-import time
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -17,11 +16,9 @@ from typing import Any, Dict, List, Optional, Tuple
 from .base import AcquisitionResult
 
 IST = timezone(timedelta(hours=5, minutes=30))
-UA = {
-    "User-Agent": "ProjectArtha/1.0 (official-filing research)",
-    "Accept": "*/*",
-    "Accept-Language": "en-US,en;q=0.9",
-}
+UA = {"User-Agent": "ProjectArtha/1.0 (official-filing research)",
+      "Accept": "*/*", "Accept-Language": "en-US,en;q=0.9"}
+
 _NAIVE = ("%d-%b-%Y %H:%M:%S", "%d-%b-%Y %H:%M", "%d-%b-%Y",
           "%d-%m-%Y %H:%M:%S", "%d-%m-%Y %H:%M", "%d-%m-%Y",
           "%Y-%m-%d %H:%M:%S", "%Y-%m-%d")
@@ -118,6 +115,10 @@ def norm_url(u: Any) -> str:
     return "https://www.nseindia.com" + ("" if s.startswith("/") else "/") + s
 
 
+def doc_key(url: str) -> str:
+    return (url or "").rsplit("/", 1)[-1] or (url or "")
+
+
 def bse_scrip(title: str) -> Optional[str]:
     m = re.search(r"\((\d{6})\)\s*$", title or "")
     return m.group(1) if m else None
@@ -169,7 +170,7 @@ class Metrics:
 
     def to_dict(self) -> dict:
         d = dict(self.__dict__)
-        d["detail"] = ("; ".join(self.notes)[:220] or "ok") + \
+        d["detail"] = ("; ".join(self.notes)[:200] or "ok") + \
                       " | window {}".format(self.window_start[:19])
         d["fetched"] = self.enqueued
         d["seen"] = self.discovered
@@ -197,7 +198,7 @@ def advance_cursor(state: Any, source: str,
                    now: datetime,
                    feed_oldest: Optional[datetime],
                    feed_newest: Optional[datetime]) -> None:
-    """Never advance past an unprocessed record. `remaining` non-empty => hold back."""
+    """Never advance past an unaccounted record."""
     b = _bucket(state)
     rec = dict(b.get(source) or {})
     prev = parse_dt(rec.get("watermark"))
@@ -220,16 +221,15 @@ def advance_cursor(state: Any, source: str,
     b[source] = rec
 
 
-def push_history(state: Any, source: str, m: "Metrics", now: datetime) -> None:
+def push_history(state: Any, source: str, m: Metrics, now: datetime) -> None:
     h = state.checkpoints.setdefault("acq_hist", {})
     rows = list(h.get(source) or [])
-    rows.append({"t": now.isoformat(), "hour": now.hour,
-                 "d": m.discovered, "r": m.retrieved,
-                 "ok": m.ok, "p": ",".join(m.paths)})
+    rows.append({"t": now.isoformat(), "hour": now.hour, "d": m.discovered,
+                 "r": m.retrieved, "ok": m.ok, "p": ",".join(m.paths)})
     h[source] = rows[-60:]
 
 
-def detect_anomalies(state: Any, source: str, m: "Metrics", now: datetime) -> List[str]:
+def detect_anomalies(state: Any, source: str, m: Metrics, now: datetime) -> List[str]:
     out: List[str] = []
     if not m.ok:
         out.append("{}:SOURCE_UNREACHABLE".format(source))
@@ -239,7 +239,7 @@ def detect_anomalies(state: Any, source: str, m: "Metrics", now: datetime) -> Li
         out.append("{}:RETRIEVAL_TOTAL_FAILURE".format(source))
     if m.truncated:
         out.append("{}:TRUNCATED_CURSOR_HELD".format(source))
-    if m.parse_failed and m.parse_failed >= max(1, m.retrieved):
+    if m.retrieved > 0 and m.parse_failed >= m.retrieved:
         out.append("{}:PARSE_TOTAL_FAILURE".format(source))
     if m.unresolved:
         out.append("{}:UNRESOLVED {}".format(source, m.unresolved))
@@ -252,17 +252,19 @@ def detect_anomalies(state: Any, source: str, m: "Metrics", now: datetime) -> Li
             out.append("{}:VOLUME_COLLAPSE {} vs median {}".format(source, m.discovered, med))
     newest = parse_dt(m.feed_newest)
     if newest is not None and (now - newest) > timedelta(hours=6) and 9 <= now.hour < 16:
-        out.append("{}:STALE_FEED newest={}".format(source, m.feed_newest[:19]))
+        out.append("{}:STALE_FEED {}".format(source, m.feed_newest[:19]))
     return out
 
 
-# ---- adapters imported AFTER all helpers above are defined ----
-from . import nse, bse, market  # noqa: E402
-
-__all__ = ["acquire_events", "AcquisitionResult"]
+__all__ = ["acquire_events", "AcquisitionResult", "IST", "UA", "parse_dt",
+           "http_get", "rss_items", "json_rows", "norm_url", "doc_key",
+           "bse_scrip", "bse_company", "classify", "Metrics", "scan_window",
+           "advance_cursor", "push_history", "detect_anomalies"]
 
 
 def acquire_events(now: datetime, state: Any) -> AcquisitionResult:
+    from . import nse, bse, market          # LAZY: never blocks submodule imports
+
     events: List[dict] = []
     status: Dict[str, Dict[str, Any]] = {}
     alerts: List[str] = []
@@ -272,14 +274,23 @@ def acquire_events(now: datetime, state: Any) -> AcquisitionResult:
             if not isinstance(res, dict):
                 raise TypeError("adapter returned " + type(res).__name__)
             events.extend(res.get("events") or [])
-            status[name] = {k: v for k, v in res.items() if k not in ("events", "metrics")}
-            push_history(state, name, _view(res), now)
-            alerts.extend(detect_anomalies(state, name, _view(res), now))
+            status[name] = {k: v for k, v in res.items() if k != "events"}
+            mm = Metrics(source=name)
+            for k in ("discovered", "retrieved", "enqueued", "parse_failed",
+                      "unresolved", "rej_bad_date"):
+                setattr(mm, k, int(res.get(k, 0) or 0))
+            mm.ok = bool(res.get("ok"))
+            mm.truncated = bool(res.get("truncated"))
+            mm.paths = list(res.get("paths") or [])
+            mm.feed_newest = str(res.get("feed_newest") or "")
+            push_history(state, name, mm, now)
+            alerts.extend(detect_anomalies(state, name, mm, now))
         except Exception as exc:
             status[name] = {"ok": False, "complete": False, "truncated": False,
                             "detail": "{}: {}".format(type(exc).__name__, str(exc)[:160]),
                             "fetched": 0, "seen": 0}
             alerts.append("{}:ADAPTER_CRASH {}".format(name, type(exc).__name__))
+
     symmap = state.checkpoints.get("nse_symbol_map", {})
     for ev in events:
         if not ev.get("nse_symbol") and ev.get("company_name"):
@@ -292,18 +303,3 @@ def acquire_events(now: datetime, state: Any) -> AcquisitionResult:
         ev.setdefault("market_data_as_of_dt", now.isoformat())
     state.checkpoints["acq_alerts"] = alerts
     return AcquisitionResult(events=events, source_status=status)
-
-
-def _view(d: dict) -> Metrics:
-    m = Metrics()
-    m.discovered = d.get("seen", 0) or d.get("discovered", 0)
-    m.retrieved = d.get("retrieved", 0)
-    m.enqueued = d.get("fetched", 0) or d.get("enqueued", 0)
-    m.ok = bool(d.get("ok", False))
-    m.truncated = bool(d.get("truncated", False))
-    m.parse_failed = d.get("parse_failed", 0)
-    m.unresolved = d.get("unresolved", 0)
-    m.rej_bad_date = d.get("rej_bad_date", 0)
-    m.paths = d.get("paths", []) or []
-    m.feed_newest = d.get("feed_newest", "") or ""
-    return m
