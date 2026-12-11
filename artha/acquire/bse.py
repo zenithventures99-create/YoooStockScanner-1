@@ -6,8 +6,8 @@ from datetime import datetime
 from typing import Any, Dict, List
 
 from . import parser
-from . import (Metrics, advance_cursor, bse_company, bse_scrip, classify,
-               doc_key, http_get, parse_dt, rss_items, scan_window)
+from .common import (Metrics, advance_cursor, bse_company, bse_scrip, classify,
+                     doc_key, http_get, parse_dt, rss_items, scan_window)
 
 _FEED = "https://www.bseindia.com/data/xml/announcements.xml"
 _BUDGET = 150
@@ -28,15 +28,13 @@ def fetch_announcements(now: datetime, state: Any) -> Dict[str, Any]:
     if body is None:
         m.ok = False
         m.notes.append("feed:" + err)
-        out = m.to_dict()
-        out["events"] = []
+        out = m.to_dict(); out["events"] = []
         return out
     items, ok = rss_items(body)
     if not ok:
         m.ok = False
         m.notes.append("feed_parse_failed")
-        out = m.to_dict()
-        out["events"] = []
+        out = m.to_dict(); out["events"] = []
         return out
 
     m.paths.append("xml")
@@ -93,8 +91,7 @@ def fetch_announcements(now: datetime, state: Any) -> Dict[str, Any]:
             unaccounted.append(pub)
 
     events: List[dict] = []
-    for k in list(queue.keys()):
-        item = queue[k]
+    for k, item in list(queue.items()):
         if item.get("src") != "bse":
             continue
         if time.time() - t0 > _BUDGET:
@@ -136,7 +133,7 @@ def fetch_announcements(now: datetime, state: Any) -> Dict[str, Any]:
                        "exceptional_current_paise", "exceptional_prior_paise"):
                 ev[kk] = f.get(kk)
             ev["revenue_metric"] = f.get("revenue_metric")
-            if any(f.get(x) is not None for x in
+            if any(f.get(z) is not None for z in
                    ("sales_current_paise", "pat_current_paise")):
                 m.figures += 1
         events.append(ev)
@@ -146,6 +143,7 @@ def fetch_announcements(now: datetime, state: Any) -> Dict[str, Any]:
         if pub is not None:
             processed.append(pub)
 
+    state.checkpoints["pending_docs"] = queue
     state.checkpoints["bse_known_ids"] = sorted(known)[-8000:]
     fo = min(feeds) if feeds else None
     fn = max(feeds) if feeds else None
@@ -154,7 +152,6 @@ def fetch_announcements(now: datetime, state: Any) -> Dict[str, Any]:
     m.truncated = bool(unaccounted) or m.pending_retry > 0
     m.ok = True
     m.complete = not m.truncated
-    advance_cursor(state, "bse", processed, unaccounted, now, fo, fn)
-    out = m.to_dict()
-    out["events"] = events
+    advance_cursor(state, "bse", processed, unaccounted, m.truncated, now, fo, fn)
+    out = m.to_dict(); out["events"] = events
     return out
