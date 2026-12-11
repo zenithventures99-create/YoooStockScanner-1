@@ -1,5 +1,8 @@
-"""XBRL reader for Indian exchange integrated filings. Fail-closed.
-describe() dumps the real taxonomy so element mappings can be CONFIRMED.
+"""NSE integrated-filing XBRL reader. Element names VERIFIED against live filings.
+
+Facts are absolute INR rupees. LevelOfRounding is presentation-only and is
+NEVER applied as a multiplier. A single filing carries no YoY comparative;
+prior-year figures must come from a separate filing.
 """
 from __future__ import annotations
 
@@ -12,11 +15,11 @@ from typing import Any, Dict, List, Optional, Tuple
 from .. import financials as fin
 
 _Q = {6: (1, 0), 9: (2, 0), 12: (3, 0), 3: (4, -1)}
+
 _REV = ("revenuefromoperations",)
-_TI = ("totalincome",)
-_PAT = ("profitlossfortheperiod", "profitaftertax",
-        "profitlossattributabletoownersofthecompany")
+_PAT = ("profitlossforperiod", "profitlossfortheperiod")
 _EXC = ("exceptionalitemsbeforetax", "exceptionalitems")
+_ATTR = ("profitorlossattributabletoownersofparent",)
 
 
 def _local(t: str) -> str:
@@ -84,14 +87,21 @@ def _facts(root) -> List[dict]:
             continue
         out.append({"name": _local(el.tag), "norm": _norm(_local(el.tag)),
                     "ctx": cid, "unit": el.get("unitRef"),
-                    "decimals": el.get("decimals"), "scale": el.get("scale"),
-                    "sign": el.get("sign"), "text": txt})
+                    "scale": el.get("scale"), "sign": el.get("sign"),
+                    "text": txt})
     return out
 
 
+def _text_fact(facts: List[dict], name: str) -> Optional[str]:
+    n = _norm(name)
+    for f in facts:
+        if f["norm"] == n and not f["unit"]:
+            return f["text"]
+    return None
+
+
 def _paise(f: dict, units: Dict[str, str]) -> Optional[int]:
-    unit = units.get(f.get("unit") or "", "")
-    if "INR" not in unit.upper():
+    if "INR" not in units.get(f.get("unit") or "", "").upper():
         return None
     try:
         val = Decimal(f["text"].replace(",", ""))
@@ -108,43 +118,9 @@ def _paise(f: dict, units: Dict[str, str]) -> Optional[int]:
         except (ValueError, InvalidOperation):
             return None
     try:
-        return fin.to_paise(val, "")
+        return fin.to_paise(val, "")   # absolute rupees -> paise
     except fin.MoneyError:
         return None
-
-
-def _quarter_ctx(ctxs: Dict[str, dict]) -> Optional[Tuple[str, dict]]:
-    best = None
-    for cid, c in ctxs.items():
-        if c["dims"] or not c["start"] or not c["end"]:
-            continue
-        days = (c["end"] - c["start"]).days
-        if not (80 <= days <= 100) or c["end"].month not in _Q:
-            continue
-        if best is None or c["end"] > best[1]["end"]:
-            best = (cid, c)
-    return best
-
-
-def _prior_ctx(ctxs: Dict[str, dict], cur: dict) -> Optional[str]:
-    want = cur["end"].replace(year=cur["end"].year - 1)
-    hits = [cid for cid, c in ctxs.items()
-            if not c["dims"] and c["end"] and c["start"]
-            and abs((c["end"] - want).days) <= 2
-            and 80 <= (c["end"] - c["start"]).days <= 100]
-    return hits[0] if len(hits) == 1 else None
-
-
-def _basis(ctxs: Dict[str, dict], facts: List[dict]) -> Optional[str]:
-    seen = set()
-    for f in facts:
-        for dm in ctxs.get(f["ctx"], {}).get("dims", []):
-            dl = dm.lower()
-            if "consolidated" in dl and "non" not in dl:
-                seen.add("CONSOLIDATED")
-            elif "standalone" in dl or "non-consolidated" in dl:
-                seen.add("STANDALONE")
-    return seen.pop() if len(seen) == 1 else None
 
 
 def _pick(facts: List[dict], names: Tuple[str, ...], ctx: str,
@@ -158,6 +134,20 @@ def _pick(facts: List[dict], names: Tuple[str, ...], ctx: str,
     return None
 
 
+def _current_ctx(ctxs: Dict[str, dict]) -> Optional[Tuple[str, dict]]:
+    """Prefer the undimensioned ~90-day duration with the latest end date."""
+    best = None
+    for cid, c in ctxs.items():
+        if c["dims"] or not c["start"] or not c["end"]:
+            continue
+        days = (c["end"] - c["start"]).days
+        if not (80 <= days <= 100) or c["end"].month not in _Q:
+            continue
+        if best is None or c["end"] > best[1]["end"]:
+            best = (cid, c)
+    return best
+
+
 def describe(raw: bytes, limit: int = 40) -> dict:
     root = ET.fromstring(raw)
     ctxs, units, facts = _contexts(root), _units(root), _facts(root)
@@ -168,63 +158,83 @@ def describe(raw: bytes, limit: int = 40) -> dict:
         "units": units,
         "fact_names": sorted({f["name"] for f in facts}),
         "sample_facts": [{"name": f["name"], "ctx": f["ctx"], "unit": f["unit"],
-                          "decimals": f["decimals"], "scale": f["scale"],
-                          "value": f["text"]} for f in facts[:limit]],
+                          "scale": f["scale"], "value": f["text"]}
+                         for f in facts[:limit]],
     }
 
 
 def extract(raw: bytes) -> Dict[str, Any]:
     res: Dict[str, Any] = {
         "ok": False, "reason": "", "period": None, "prior_period": None,
-        "basis": None, "revenue_metric": None,
+        "basis": None, "revenue_metric": None, "symbol": None,
+        "scrip_code": None, "company_name": None, "audited": None,
+        "period_type": None, "level_of_rounding": None, "currency": None,
         "sales_current_paise": None, "sales_prior_paise": None,
         "pat_current_paise": None, "pat_prior_paise": None,
         "exceptional_current_paise": None, "exceptional_prior_paise": None,
+        "pat_owners_current_paise": None,
     }
     try:
         root = ET.fromstring(raw)
     except Exception as exc:
         res["reason"] = "XML_PARSE_FAILED:" + type(exc).__name__
         return res
+
     ctxs, units, facts = _contexts(root), _units(root), _facts(root)
     if not facts:
         res["reason"] = "NO_FACTS"
         return res
-    qc = _quarter_ctx(ctxs)
+
+    res["symbol"] = _text_fact(facts, "Symbol")
+    res["scrip_code"] = _text_fact(facts, "ScripCode")
+    res["company_name"] = _text_fact(facts, "NameOfTheCompany")
+    res["period_type"] = _text_fact(facts, "TypeOfReportingPeriod")
+    res["level_of_rounding"] = _text_fact(facts, "LevelOfRounding")
+    res["currency"] = _text_fact(facts, "DescriptionOfPresentationCurrency")
+    res["audited"] = _text_fact(facts, "WhetherResultsAreAuditedOrUnaudited")
+
+    nb = (_text_fact(facts, "NatureOfReportStandaloneConsolidated") or "").lower()
+    if "consolidated" in nb and "standalone" not in nb:
+        res["basis"] = "CONSOLIDATED"
+    elif "standalone" in nb:
+        res["basis"] = "STANDALONE"
+
+    if res["currency"] and res["currency"].upper() != "INR":
+        res["reason"] = "NON_INR_PRESENTATION"
+        return res
+
+    if res["period_type"] and "quarter" not in res["period_type"].lower():
+        res["reason"] = "REPORTING_PERIOD_NOT_QUARTERLY:" + res["period_type"]
+        return res
+
+    qc = _current_ctx(ctxs)
     if qc is None:
         res["reason"] = "QUARTER_CONTEXT_UNRESOLVED"
         return res
-    cur_id, cur = qc
-    pri_id = _prior_ctx(ctxs, cur)
+    cid, cur = qc
     q, off = _Q[cur["end"].month]
     fy = cur["end"].year + off
     res["period"] = {"fy_start": fy, "fy_end": fy + 1, "quarter": q}
-    if pri_id:
-        res["prior_period"] = {"fy_start": fy - 1, "fy_end": fy, "quarter": q}
-    res["basis"] = _basis(ctxs, facts)
-    metric = "REVENUE_FROM_OPERATIONS"
-    rev = _pick(facts, _REV, cur_id, units)
-    if rev is None:
-        rev = _pick(facts, _TI, cur_id, units)
-        metric = "TOTAL_INCOME" if rev is not None else None
-    res["revenue_metric"] = metric
+
+    rev = _pick(facts, _REV, cid, units)
+    res["revenue_metric"] = "REVENUE_FROM_OPERATIONS" if rev is not None else None
     res["sales_current_paise"] = rev
-    res["pat_current_paise"] = _pick(facts, _PAT, cur_id, units)
-    res["exceptional_current_paise"] = _pick(facts, _EXC, cur_id, units)
-    if pri_id:
-        names = _REV if metric == "REVENUE_FROM_OPERATIONS" else _TI
-        res["sales_prior_paise"] = _pick(facts, names, pri_id, units)
-        res["pat_prior_paise"] = _pick(facts, _PAT, pri_id, units)
-        res["exceptional_prior_paise"] = _pick(facts, _EXC, pri_id, units)
-    if res["sales_current_paise"] is not None or res["pat_current_paise"] is not None:
+    res["pat_current_paise"] = _pick(facts, _PAT, cid, units)
+    res["pat_owners_current_paise"] = _pick(facts, _ATTR, cid, units)
+    exc = _pick(facts, _EXC, cid, units)
+    res["exceptional_current_paise"] = exc if exc is not None else 0
+
+    if rev is not None or res["pat_current_paise"] is not None:
         res["ok"] = True
-        if not pri_id:
-            res["reason"] = "PRIOR_CONTEXT_UNRESOLVED"
-        elif res["sales_prior_paise"] is None and res["pat_prior_paise"] is None:
-            res["reason"] = "PRIOR_FIGURES_UNMAPPED"
+        res["reason"] = "NO_YOY_IN_SINGLE_FILING"
     else:
-        res["reason"] = "ELEMENT_NAMES_UNMAPPED"
+        res["reason"] = "CURRENT_FIGURES_UNREADABLE"
     return res
 
 
-__all__ = ["describe", "extract"]
+def figures_key(symbol: str, basis: Optional[str], period: dict) -> str:
+    return "{}|{}|{}|Q{}".format((symbol or "").upper(), basis or "UNKNOWN",
+                                 period["fy_start"], period["quarter"])
+
+
+__all__ = ["describe", "extract", "figures_key"]
