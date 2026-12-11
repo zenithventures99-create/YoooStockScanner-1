@@ -1,14 +1,14 @@
 """XBRL reader for Indian exchange integrated filings.
 
-Fail-closed: a figure is returned ONLY when element identity, unit, and
-period context are all unambiguous. Otherwise None + a reason.
-`describe()` dumps the real taxonomy so mappings can be verified.
+Fail-closed. A figure is returned only when element identity, unit and
+period context are all unambiguous. describe() dumps the real taxonomy
+so mappings can be CONFIRMED rather than assumed.
 """
 from __future__ import annotations
 
 import re
 import xml.etree.ElementTree as ET
-from datetime import datetime, timedelta
+from datetime import datetime
 from decimal import Decimal, InvalidOperation
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -16,8 +16,7 @@ from .. import financials as fin
 
 _Q = {6: (1, 0), 9: (2, 0), 12: (3, 0), 3: (4, -1)}
 
-# HYPOTHESES (Ind-AS local names). Confirmed only when exactly one match
-# exists in the resolved context; otherwise no figure is produced.
+# HYPOTHESES. Confirmed only by describe() output on real filings.
 _REV = ("revenuefromoperations",)
 _TI = ("totalincome",)
 _PAT = ("profitlossfortheperiod", "profitaftertax",
@@ -36,9 +35,8 @@ def _norm(s: str) -> str:
 def _d(s: Optional[str]) -> Optional[datetime]:
     if not s:
         return None
-    s = s.strip()[:10]
     try:
-        return datetime.strptime(s, "%Y-%m-%d")
+        return datetime.strptime(s.strip()[:10], "%Y-%m-%d")
     except ValueError:
         return None
 
@@ -122,7 +120,6 @@ def _paise(f: dict, units: Dict[str, str]) -> Optional[int]:
 
 
 def _quarter_ctx(ctxs: Dict[str, dict]) -> Optional[Tuple[str, dict]]:
-    """The ~90-day duration context with the latest end date, no dimensions."""
     best = None
     for cid, c in ctxs.items():
         if c["dims"] or not c["start"] or not c["end"]:
@@ -149,8 +146,8 @@ def _prior_ctx(ctxs: Dict[str, dict], cur: dict) -> Optional[str]:
 def _basis(ctxs: Dict[str, dict], facts: List[dict]) -> Optional[str]:
     seen = set()
     for f in facts:
-        for d in ctxs.get(f["ctx"], {}).get("dims", []):
-            dl = d.lower()
+        for dm in ctxs.get(f["ctx"], {}).get("dims", []):
+            dl = dm.lower()
             if "consolidated" in dl and "non" not in dl:
                 seen.add("CONSOLIDATED")
             elif "standalone" in dl or "non-consolidated" in dl:
@@ -169,31 +166,32 @@ def _pick(facts: List[dict], names: Tuple[str, ...], ctx: str,
     return None
 
 
-def describe(raw: bytes, limit: int = 60) -> dict:
-    """Full taxonomy dump for verification. No interpretation."""
+def describe(raw: bytes, limit: int = 40) -> dict:
     root = ET.fromstring(raw)
     ctxs, units, facts = _contexts(root), _units(root), _facts(root)
     return {
-        "contexts": {k: {"start": str(v["start"])[:10], "end": str(v["end"])[:10],
-                         "instant": str(v["instant"])[:10], "dims": v["dims"]}
-                     for k, v in list(ctxs.items())[:25]},
+        "contexts": {k: {"start": str(v["start"])[:10],
+                         "end": str(v["end"])[:10],
+                         "instant": str(v["instant"])[:10],
+                         "dims": v["dims"]}
+                     for k, v in list(ctxs.items())[:20]},
         "units": units,
         "fact_names": sorted({f["name"] for f in facts}),
-        "sample_facts": [{"name": f["name"], "ctx": f["ctx"], "unit": f["unit"],
-                          "decimals": f["decimals"], "scale": f["scale"],
-                          "value": f["text"]} for f in facts[:limit]],
+        "sample_facts": [{"name": f["name"], "ctx": f["ctx"],
+                          "unit": f["unit"], "decimals": f["decimals"],
+                          "scale": f["scale"], "value": f["text"]}
+                         for f in facts[:limit]],
     }
 
 
 def extract(raw: bytes) -> Dict[str, Any]:
-    """Return period/basis/figures. Any ambiguity => None + reason."""
-    res: Dict[str, Any] = {"ok": False, "reason": "", "period": None,
-                           "prior_period": None, "basis": None,
-                           "revenue_metric": None,
-                           "sales_current_paise": None, "sales_prior_paise": None,
-                           "pat_current_paise": None, "pat_prior_paise": None,
-                           "exceptional_current_paise": None,
-                           "exceptional_prior_paise": None}
+    res: Dict[str, Any] = {
+        "ok": False, "reason": "", "period": None, "prior_period": None,
+        "basis": None, "revenue_metric": None,
+        "sales_current_paise": None, "sales_prior_paise": None,
+        "pat_current_paise": None, "pat_prior_paise": None,
+        "exceptional_current_paise": None, "exceptional_prior_paise": None,
+    }
     try:
         root = ET.fromstring(raw)
     except Exception as exc:
@@ -216,24 +214,22 @@ def extract(raw: bytes) -> Dict[str, Any]:
         res["prior_period"] = {"fy_start": fy - 1, "fy_end": fy, "quarter": q}
     res["basis"] = _basis(ctxs, facts)
 
-    rev_cur = _pick(facts, _REV, cur_id, units)
     metric = "REVENUE_FROM_OPERATIONS"
+    rev_cur = _pick(facts, _REV, cur_id, units)
     if rev_cur is None:
         rev_cur = _pick(facts, _TI, cur_id, units)
         metric = "TOTAL_INCOME" if rev_cur is not None else None
     res["revenue_metric"] = metric
     res["sales_current_paise"] = rev_cur
-    if pri_id:
-        res["sales_prior_paise"] = _pick(facts, _REV if metric == "REVENUE_FROM_OPERATIONS"
-                                         else _TI, pri_id, units)
-        res["pat_prior_paise"] = _pick(facts, _PAT, pri_id, units)
-        res["exceptional_prior_paise"] = _pick(facts, _EXC, pri_id, units)
     res["pat_current_paise"] = _pick(facts, _PAT, cur_id, units)
     res["exceptional_current_paise"] = _pick(facts, _EXC, cur_id, units)
+    if pri_id:
+        names = _REV if metric == "REVENUE_FROM_OPERATIONS" else _TI
+        res["sales_prior_paise"] = _pick(facts, names, pri_id, units)
+        res["pat_prior_paise"] = _pick(facts, _PAT, pri_id, units)
+        res["exceptional_prior_paise"] = _pick(facts, _EXC, pri_id, units)
 
-    got = [v for v in (res["sales_current_paise"], res["pat_current_paise"])
-           if v is not None]
-    if got:
+    if res["sales_current_paise"] is not None or res["pat_current_paise"] is not None:
         res["ok"] = True
         if not pri_id:
             res["reason"] = "PRIOR_CONTEXT_UNRESOLVED"
@@ -242,3 +238,6 @@ def extract(raw: bytes) -> Dict[str, Any]:
     else:
         res["reason"] = "ELEMENT_NAMES_UNMAPPED"
     return res
+
+
+__all__ = ["describe", "extract"]
