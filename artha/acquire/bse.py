@@ -1,5 +1,5 @@
-"""BSE acquisition via the official XML dump (plain urllib; JSON API is 403).
-Explicit module classification. Uncapped discovery. Queued retrieval.
+"""BSE acquisition via official XML dump. Plain urllib. No impersonation.
+Imports shared helpers from the package (__init__), NOT from a common module.
 """
 from __future__ import annotations
 
@@ -8,8 +8,8 @@ from datetime import datetime
 from typing import Any, Dict, List
 
 from . import parser
-from .common import (Metrics, advance_cursor, bse_company, bse_scrip, classify,
-                     http_get, parse_dt, rss_items, scan_window)
+from . import (Metrics, advance_cursor, bse_company, bse_scrip, classify,
+               http_get, parse_dt, rss_items, scan_window)
 
 _FEED = "https://www.bseindia.com/data/xml/announcements.xml"
 _BUDGET = 150
@@ -20,8 +20,10 @@ def fetch_announcements(now: datetime, state: Any) -> Dict[str, Any]:
     m = Metrics(source="bse")
     start, end = scan_window(state, "bse", now)
     m.window_start, m.window_end = start.isoformat(), end.isoformat()
-    processed, unprocessed, feed_times = [], [], []
-    queue = state.checkpoints.setdefault("pending_documents", [])
+    processed: List[datetime] = []
+    remaining: List[datetime] = []
+    feed_times: List[datetime] = []
+    queue = state.checkpoints.setdefault("pending_docs", {})
     known = state.checkpoints.setdefault("bse_known_ids", [])
     known_set = set(known)
 
@@ -31,16 +33,13 @@ def fetch_announcements(now: datetime, state: Any) -> Dict[str, Any]:
         m.notes.append("feed:" + err)
         out = m.to_dict()
         out["events"] = []
-        out["metrics"] = m.__dict__
         return out
-
     items, ok = rss_items(body)
     if not ok:
         m.ok = False
         m.notes.append("feed_parse_failed")
         out = m.to_dict()
         out["events"] = []
-        out["metrics"] = m.__dict__
         return out
 
     m.paths.append("xml")
@@ -65,6 +64,7 @@ def fetch_announcements(now: datetime, state: Any) -> Dict[str, Any]:
         url = (it.get("link") or "").strip()
         if not url:
             m.rej_no_url += 1
+            processed.append(pub)
             continue
         eid = "BSE:" + url.rsplit("/", 1)[-1]
         if eid in known_set:
@@ -85,24 +85,23 @@ def fetch_announcements(now: datetime, state: Any) -> Dict[str, Any]:
             "metadata_incomplete": mod == "RESULTS_SURGE",
             "financial_data_source": "BSE official announcement",
         }
-        queue.append({"ev": ev, "attempts": 0, "src": "bse"})
-        known_set.add(eid)
-        m.new += 1
-        m.enqueued += 1
-        if mod == "RESULTS_SURGE":
-            m.pead += 1
-        else:
-            m.bo += 1
-        unprocessed.append(pub)
+        k = "bse:" + eid
+        if k not in queue:
+            queue[k] = {"ev": ev, "attempts": 0, "src": "bse"}
+            known_set.add(eid)
+            m.new += 1
+            m.enqueued += 1
+            if mod == "RESULTS_SURGE":
+                m.pead += 1
+            else:
+                m.bo += 1
+            remaining.append(pub)
 
     events: List[dict] = []
-    remaining: List[dict] = []
-    for item in queue:
+    for k, item in list(queue.items()):
         if item.get("src") != "bse":
-            remaining.append(item)
             continue
         if time.time() - t0 > _BUDGET:
-            remaining.append(item)
             m.pending_retry += 1
             continue
         ev = item["ev"]
@@ -116,8 +115,11 @@ def fetch_announcements(now: datetime, state: Any) -> Dict[str, Any]:
                 m.unresolved += 1
                 ev["retrieval_status"] = "UNRESOLVED"
                 events.append(ev)
-            else:
-                remaining.append(item)
+                del queue[k]
+                if pub in remaining:
+                    remaining.remove(pub)
+                if pub is not None:
+                    processed.append(pub)
             continue
         m.retrieved += 1
         p = parser.extract_text(doc)
@@ -132,29 +134,28 @@ def fetch_announcements(now: datetime, state: Any) -> Dict[str, Any]:
             m.parsed += 1
         if ev["module"] == "RESULTS_SURGE":
             f = parser.extract_financials(p.get("text") or "", doc)
-            for k in ("sales_current_paise", "sales_prior_paise", "pat_current_paise",
-                      "pat_prior_paise", "exceptional_current_paise", "exceptional_prior_paise"):
-                ev[k] = f.get(k)
+            for kk in ("sales_current_paise", "sales_prior_paise", "pat_current_paise",
+                       "pat_prior_paise", "exceptional_current_paise", "exceptional_prior_paise"):
+                ev[kk] = f.get(kk)
             ev["revenue_metric"] = f.get("revenue_metric")
-            if any(f.get(k) is not None for k in ("sales_current_paise", "pat_current_paise")):
+            if any(f.get(x) is not None for x in ("sales_current_paise", "pat_current_paise")):
                 m.figures += 1
+        events.append(ev)
+        del queue[k]
+        if pub in remaining:
+            remaining.remove(pub)
         if pub is not None:
             processed.append(pub)
-            if pub in unprocessed:
-                unprocessed.remove(pub)
-        events.append(ev)
 
-    state.checkpoints["pending_documents"] = remaining
     state.checkpoints["bse_known_ids"] = list(known_set)[-8000:]
     fo = min(feed_times) if feed_times else None
     fn = max(feed_times) if feed_times else None
     m.feed_oldest = fo.isoformat() if fo else ""
     m.feed_newest = fn.isoformat() if fn else ""
-    m.truncated = bool(unprocessed) or m.pending_retry > 0
+    m.truncated = bool(remaining)
     m.ok = True
     m.complete = not m.truncated
-    advance_cursor(state, "bse", processed, unprocessed, m.truncated, now, fo, fn)
+    advance_cursor(state, "bse", processed, remaining, now, fo, fn)
     out = m.to_dict()
     out["events"] = events
-    out["metrics"] = m.__dict__
     return out
