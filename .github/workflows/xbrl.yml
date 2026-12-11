@@ -1,6 +1,11 @@
-name: XBRL Taxonomy Discovery
-on: workflow_dispatch
-permissions: contents: read
+name: XBRL Discovery
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: artha-xbrl
+  cancel-in-progress: false
 jobs:
   discover:
     runs-on: ubuntu-latest
@@ -8,32 +13,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: { python-version: '3.12' }
-      - run: pip install -r requirements.txt
-      - name: Dump real taxonomy + test extractor
-        run: |
-          python - <<'PY'
-          import json, urllib.request, xml.etree.ElementTree as ET
-          from artha.acquire import xbrl
-          UA={"User-Agent":"ProjectArtha/1.0 (official-filing research)"}
-          def get(u):
-              r=urllib.request.Request(u,headers=UA)
-              return urllib.request.urlopen(r,timeout=40).read()
-          feed=get("https://nsearchives.nseindia.com/content/RSS/Integrated_Filing_Financials.xml")
-          root=ET.fromstring(feed)
-          urls=[]
-          for it in root.iter("item"):
-              l=it.find("link")
-              if l is not None and l.text and l.text.strip().endswith(".xml"):
-                  urls.append(l.text.strip())
-          print("XBRL candidates:", len(urls))
-          for u in urls[:3]:
-              print("="*90); print(u)
-              raw=get(u)
-              d=xbrl.describe(raw)
-              print("UNITS:", d["units"])
-              print("FACT_NAMES:", json.dumps(d["fact_names"], indent=1))
-              print("CONTEXTS:", json.dumps(d["contexts"], indent=1))
-              print("SAMPLE:", json.dumps(d["sample_facts"][:25], indent=1))
-              print("EXTRACT:", json.dumps(xbrl.extract(raw), indent=1))
-          PY
+        with:
+          python-version: '3.12'
+      - name: Install
+        run: pip install -r requirements.txt
+      - name: Discover taxonomy
+        if: always()
+        run: python scripts/xbrl_probe.py || true
