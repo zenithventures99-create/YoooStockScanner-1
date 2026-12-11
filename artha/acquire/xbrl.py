@@ -1,8 +1,6 @@
-"""NSE integrated-filing XBRL reader. Element names VERIFIED against live filings.
-
+"""NSE integrated-filing XBRL reader. Fail-closed.
 Facts are absolute INR rupees. LevelOfRounding is presentation-only and is
-NEVER applied as a multiplier. A single filing carries no YoY comparative;
-prior-year figures must come from a separate filing.
+NEVER applied as a multiplier. A single filing has no YoY comparative.
 """
 from __future__ import annotations
 
@@ -15,7 +13,6 @@ from typing import Any, Dict, List, Optional, Tuple
 from .. import financials as fin
 
 _Q = {6: (1, 0), 9: (2, 0), 12: (3, 0), 3: (4, -1)}
-
 _REV = ("revenuefromoperations",)
 _PAT = ("profitlossforperiod", "profitlossfortheperiod")
 _EXC = ("exceptionalitemsbeforetax", "exceptionalitems")
@@ -118,7 +115,7 @@ def _paise(f: dict, units: Dict[str, str]) -> Optional[int]:
         except (ValueError, InvalidOperation):
             return None
     try:
-        return fin.to_paise(val, "")   # absolute rupees -> paise
+        return fin.to_paise(val, "")
     except fin.MoneyError:
         return None
 
@@ -135,7 +132,6 @@ def _pick(facts: List[dict], names: Tuple[str, ...], ctx: str,
 
 
 def _current_ctx(ctxs: Dict[str, dict]) -> Optional[Tuple[str, dict]]:
-    """Prefer the undimensioned ~90-day duration with the latest end date."""
     best = None
     for cid, c in ctxs.items():
         if c["dims"] or not c["start"] or not c["end"]:
@@ -202,7 +198,6 @@ def extract(raw: bytes) -> Dict[str, Any]:
     if res["currency"] and res["currency"].upper() != "INR":
         res["reason"] = "NON_INR_PRESENTATION"
         return res
-
     if res["period_type"] and "quarter" not in res["period_type"].lower():
         res["reason"] = "REPORTING_PERIOD_NOT_QUARTERLY:" + res["period_type"]
         return res
@@ -226,15 +221,3 @@ def extract(raw: bytes) -> Dict[str, Any]:
 
     if rev is not None or res["pat_current_paise"] is not None:
         res["ok"] = True
-        res["reason"] = "NO_YOY_IN_SINGLE_FILING"
-    else:
-        res["reason"] = "CURRENT_FIGURES_UNREADABLE"
-    return res
-
-
-def figures_key(symbol: str, basis: Optional[str], period: dict) -> str:
-    return "{}|{}|{}|Q{}".format((symbol or "").upper(), basis or "UNKNOWN",
-                                 period["fy_start"], period["quarter"])
-
-
-__all__ = ["describe", "extract", "figures_key"]
