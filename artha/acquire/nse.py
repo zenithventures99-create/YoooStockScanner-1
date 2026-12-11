@@ -76,6 +76,8 @@ def fetch_announcements(now: datetime, state: Any) -> Dict[str, Any]:
     processed: List[datetime] = []
     unaccounted: List[datetime] = []
     feeds: List[datetime] = []
+    
+    # Top Edit 2: Change pending_documents [] to pending_docs {}
     queue = state.checkpoints.setdefault("pending_docs", {})
     known = set(state.checkpoints.setdefault("nse_known_ids", []))
     symmap = state.checkpoints.setdefault("nse_symbol_map", {})
@@ -85,6 +87,7 @@ def fetch_announcements(now: datetime, state: Any) -> Dict[str, Any]:
         k = "nse:" + str(ev.get("exchange_ann_id") or doc_key(ev["source_url"]))
         if k in queue:
             return
+        # This is the exact line you pointed out from the image
         queue[k] = {"ev": ev, "attempts": 0, "src": "nse"}
         known.add(ev["exchange_ann_id"])
         m.new += 1
@@ -296,7 +299,8 @@ def fetch_announcements(now: datetime, state: Any) -> Dict[str, Any]:
     def _load_prior(symbol, basis, period):
         if not symbol or not basis or not period:
             return None
-        key = "{}|{}|{}|Q{}".format(symbol.upper(), basis, period["fy_start"] - 1, period["quarter"])
+        key = "{}|{}|{}|Q{}".format(symbol.upper(), basis,
+                                    period["fy_start"] - 1, period["quarter"])
         if key in figs:
             return figs[key]
         url = archive.get(key)
@@ -431,6 +435,7 @@ def fetch_announcements(now: datetime, state: Any) -> Dict[str, Any]:
     if len(figs) > 6000:
         for kk in list(figs)[:len(figs) - 6000]:
             figs.pop(kk, None)
+            
     state.checkpoints["pending_docs"] = queue
     state.checkpoints["nse_known_ids"] = sorted(known)[-8000:]
     fo = min(feeds) if feeds else None
