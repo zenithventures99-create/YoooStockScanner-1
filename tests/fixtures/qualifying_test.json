@@ -1,0 +1,28 @@
+{
+  "events": [
+    {
+      "module": "RESULTS_SURGE",
+      "exchange": "NSE",
+      "exchange_ann_id": "FIXTURE-PEAD-001",
+      "issuer": "ARTHA TEST INDUSTRIES LIMITED",
+      "company_name": "ARTHA TEST INDUSTRIES LIMITED",
+      "nse_symbol": "ARTHATEST",
+      "sector": "Industrial Manufacturing",
+      "basis": "CONSOLIDATED",
+      "period": {"fy_start": 2026, "fy_end": 2027, "quarter": 2},
+      "prior_period": {"fy_start": 2025, "fy_end": 2026, "quarter": 2},
+      "revenue_metric": "REVENUE_FROM_OPERATIONS",
+      "audited": "Unaudited",
+      "sales_current_paise": 3000000000000,
+      "sales_prior_paise": 1000000000000,
+      "pat_current_paise": 300000000000,
+      "pat_prior_paise": 100000000000,
+      "exceptional_current_paise": 0,
+      "exceptional_prior_paise": 0,
+      "mcap_paise": 5000000000000,
+      "source_url": "https://nseindia.com",
+      "event_timestamp": "2026-12-15T18:00:00+05:30",
+      "retrieval_timestamp": "2026-12-15T18:01:00+05:30"
+    }
+  ]
+}
