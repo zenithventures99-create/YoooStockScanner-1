@@ -44,57 +44,11 @@
       "bse": "2026-12-11T01:40:10.488205+05:30",
       "nse": "2026-12-10T12:47:45+05:30"
     },
+    "annual_archive": {},
+    "backfill_queue": {},
     "bse_known_ids": [],
-    "mcap_cache": {
-      "ADANIENSOL": {
-        "paise": 161919179161600,
-        "t": 1797013774.1693003
-      },
-      "ARSHIYA": {
-        "paise": 23185881600,
-        "t": 1796036389.8915057
-      },
-      "BLUEBLENDS": {
-        "paise": null,
-        "t": 1796036390.43733
-      },
-      "CUPID": {
-        "paise": 62553620480000,
-        "t": 1797013775.6178021
-      },
-      "JHS": {
-        "paise": 69137958400,
-        "t": 1797013773.000437
-      },
-      "STALLION": {
-        "paise": 2261234073600,
-        "t": 1797013774.7128694
-      },
-      "SUPERSPIN": {
-        "paise": 33895804800,
-        "t": 1797013774.9608173
-      },
-      "VALUEIND": {
-        "paise": null,
-        "t": 1796036390.0931103
-      },
-      "VIDEOIND": {
-        "paise": null,
-        "t": 1796036389.5073936
-      },
-      "VIKASLIFE": {
-        "paise": 208058880000,
-        "t": 1797013775.3705907
-      },
-      "VRLLOG": {
-        "paise": 5318814515200,
-        "t": 1797013774.4797015
-      },
-      "VSTTILLERS": {
-        "paise": 2913122713600,
-        "t": 1796036388.4364488
-      }
-    },
+    "fy_revenue": {},
+    "mcap_cache": {},
     "nse_known_ids": [
       "RFIN:INTEGRATED_FILING_NONINDAS_1764828_11122026014216_WEB.xml",
       "RANN:SPCL_11122026134659_Press_Release_.pdf",
@@ -2232,11 +2186,13 @@
       "zydus lifesciences limited": "ZYDUSLIFE",
       "zydus wellness limited": "ZYDUSWELL"
     },
+    "pead_archive": {},
+    "pead_figures": {},
     "pending_docs": {}
   },
   "coverage": {},
   "events": {},
-  "last_run_utc": "2026-12-11T18:29:25.628997+00:00",
+  "last_run_utc": "2026-12-15T18:00:18.766692+00:00",
   "manual_actions": [],
   "rejections": {
     "9a0ea53c2860fabc7466e4375c0e07017d8435863bcd830c4acde2855ab3f0b5": {
@@ -3520,7 +3476,7 @@
       "recorded_at": "2026-12-10T18:12:08.975324+00:00"
     }
   },
-  "revision": 304,
+  "revision": 305,
   "schema_version": "1.0",
   "seq_counters": {},
   "source_outages": []
