@@ -143,13 +143,13 @@ def run(policy_path, state_path, fixtures_path=None, *, dry_run=True, mode="FIXT
                         _li, legacy = sources.event_identity(
                             loop_mod, ev.get("issuer"), ev.get("source_url"), pk,
                             ev.get("text", ""), ev.get("event_timestamp"))
-                        if ob.is_duplicate(legacy):
+                        if mode != "FIXTURE" and ob.is_duplicate(legacy):
                             continue
                     else:
                         ist_, eid = sources.event_identity(
                             loop_mod, ev.get("issuer"), ev.get("source_url"), pk,
                             ev.get("text", ""), ev.get("event_timestamp"))
-                    if ob.is_duplicate(eid):
+                    if mode != "FIXTURE" and ob.is_duplicate(eid):
                         continue
                     out = getattr(eng, fn_name)(ev, pol, ob, eid, ist_)
                     if out != QUALIFIED:
