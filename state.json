@@ -5686,6 +5686,10 @@
     "9a0ea53c2860fabc7466e4375c0e07017d8435863bcd830c4acde2855ab3f0b5": {
       "at": "2026-12-11T18:30:20.832155+00:00",
       "reason": "CATEGORY_NOT_ELIGIBLE:LOI"
+    },
+    "c50b3cf7677991438601a3e418eecc91e5eb0a1dd21040fe039d2e190bd60b25": {
+      "at": "2026-12-15T18:20:43.903827+00:00",
+      "reason": "CATEGORY_NOT_ELIGIBLE:LOI"
     }
   },
   "reviews": {
@@ -7048,7 +7052,7 @@
       "recorded_at": "2026-12-10T18:12:08.975324+00:00"
     }
   },
-  "revision": 326,
+  "revision": 327,
   "schema_version": "1.0",
   "seq_counters": {},
   "source_outages": []
