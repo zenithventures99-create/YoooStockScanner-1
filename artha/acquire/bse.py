@@ -52,10 +52,23 @@ def fetch_announcements(now: datetime, state: Any) -> Dict[str, Any]:
         title = it.get("title") or ""
         desc = it.get("desc") or ""
         mod = classify(title + " " + desc)
+        # H1: if classification blind, try PDF title+text when link is pdf and budget allows
         if mod is None:
-            m.rej_irrelevant += 1
-            processed.append(pub)
-            continue
+            url0 = (it.get("link") or "").strip()
+            if url0.lower().endswith('.pdf') and (time.time() - t0) <= _BUDGET:
+                stp, docp, errp = http_get(url0, timeout=20)
+                if docp and len(docp) > 512:
+                    try:
+                        ptxt = parser.extract_text(docp).get('text') or ''
+                    except Exception:
+                        ptxt = ''
+                    mod = classify(title + " " + desc + " " + ptxt[:4000])
+                    if mod is not None:
+                        m.notes.append('classified_from_document')
+            if mod is None:
+                m.rej_irrelevant += 1
+                processed.append(pub)
+                continue
         url = (it.get("link") or "").strip()
         if not url:
             m.rej_no_url += 1

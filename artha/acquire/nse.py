@@ -283,6 +283,7 @@ def fetch_announcements(now: datetime, state: Any) -> Dict[str, Any]:
 
     # ---- Archive index: (symbol|basis|fy|Qn) -> xbrl url, from the JSON feed ----
     archive = state.checkpoints.setdefault("pead_archive", {})
+    annual_archive = state.checkpoints.setdefault("annual_archive", {})
     for r in fin_rows:
         ap = _period(r.get("toDate"))
         ab = _basis(r.get("consolidated"))
@@ -290,11 +291,21 @@ def fetch_announcements(now: datetime, state: Any) -> Dict[str, Any]:
         aurl = norm_url(r.get("xbrl"))
         if ap and ab and asym and aurl:
             archive["{}|{}|{}|Q{}".format(asym, ab, ap["fy_start"], ap["quarter"])] = aurl
-    if len(archive) > 12000:
-        for k in list(archive)[:len(archive) - 12000]:
+        # annual archive candidates for OD-7 denominator resolution
+        ptxt = str(r.get("period") or r.get("period_ended") or "").lower()
+        to_date = str(r.get("toDate") or "")
+        if asym and aurl and ("annual" in ptxt or str(r.get("quarter") or "").lower() in ("", "null", "none")):
+            # best-effort: keep rows that look annual
+            rows = annual_archive.setdefault(asym, [])
+            if isinstance(rows, list) and not any(x.get("url")==aurl for x in rows if isinstance(x, dict)):
+                rows.append({"url": aurl, "toDate": to_date, "audited": r.get("audited"), "consolidated": r.get("consolidated")})
+                annual_archive[asym] = rows[-10:]
+    if len(archive) > 1200:
+        for k in list(archive)[:len(archive) - 1200]:
             archive.pop(k, None)
 
     figs = state.checkpoints.setdefault("pead_figures", {})
+    backfill = state.checkpoints.setdefault("backfill_queue", {})
 
     def _load_prior(symbol, basis, period):
         if not symbol or not basis or not period:
@@ -304,18 +315,65 @@ def fetch_announcements(now: datetime, state: Any) -> Dict[str, Any]:
         if key in figs:
             return figs[key]
         url = archive.get(key)
-        if not url or time.time() - t0 > _BUDGET:
+        if not url:
+            # C5: enqueue backfill (bounded)
+            if len(backfill) < 200:
+                backfill.setdefault(key, {"symbol": symbol.upper(), "basis": basis,
+                                          "fy_start": period["fy_start"] - 1,
+                                          "quarter": period["quarter"], "attempts": 0})
+            return None
+        if time.time() - t0 > _BUDGET:
             return None
         st2, raw2, err2 = http_get(url, timeout=35)
         if raw2 is None or len(raw2) < 512:
             return None
         px = xbrl.extract(raw2)
-        if not px["ok"]:
+        if not px.get("ok"):
             return None
-        rec = {"sales": px["sales_current_paise"], "pat": px["pat_current_paise"],
-               "exc": px["exceptional_current_paise"], "url": url}
+        rec = {"sales": px.get("sales_current_paise"), "pat": px.get("pat_current_paise"),
+               "exc": px.get("exceptional_current_paise"), "url": url, "parsed": True}
         figs[key] = rec
         return rec
+
+    # C5: drain small backfill budget
+    drained = 0
+    for bk, item in list(backfill.items()):
+        if drained >= 3 or time.time() - t0 > _BUDGET:
+            break
+        if not isinstance(item, dict):
+            backfill.pop(bk, None); continue
+        if int(item.get("attempts", 0)) >= 5:
+            continue
+        item["attempts"] = int(item.get("attempts", 0)) + 1
+        sym = item.get("symbol"); basis = item.get("basis"); fy = item.get("fy_start"); q = item.get("quarter")
+        url = archive.get(bk)
+        if not url:
+            # try quarterly JSON lookup
+            stq, bodyq, _ = http_get(_FIN_API, timeout=30)
+            if bodyq:
+                rowsq, okq = json_rows(bodyq)
+                if okq:
+                    for rr in rowsq:
+                        rs = (rr.get("symbol") or "").strip().upper()
+                        rb = _basis(rr.get("consolidated"))
+                        rp = _period(rr.get("toDate"))
+                        if rs == sym and rb == basis and rp and rp["fy_start"] == fy and rp["quarter"] == q:
+                            url = norm_url(rr.get("xbrl"))
+                            if url:
+                                archive[bk] = url
+                            break
+        if not url:
+            continue
+        st2, raw2, err2 = http_get(url, timeout=35)
+        drained += 1
+        if raw2 is None or len(raw2) < 512:
+            continue
+        px = xbrl.extract(raw2)
+        if not px.get("ok"):
+            continue
+        figs[bk] = {"sales": px.get("sales_current_paise"), "pat": px.get("pat_current_paise"),
+                    "exc": px.get("exceptional_current_paise"), "url": url, "parsed": True}
+        backfill.pop(bk, None)
 
     # ---- Retrieval ----
     events: List[dict] = []
@@ -348,7 +406,7 @@ def fetch_announcements(now: datetime, state: Any) -> Dict[str, Any]:
             import hashlib
             ev["artefact_sha256"] = hashlib.sha256(doc).hexdigest()
             x = xbrl.extract(doc)
-            ev["attachment_parsed"] = bool(x["ok"])
+            ev["attachment_parsed"] = bool(x.get("ok") or x.get("sales_current_paise") is not None or x.get("pat_current_paise") is not None)
             ev["figures_reason"] = x.get("reason") or ""
             ev["level_of_rounding"] = x.get("level_of_rounding")
             ev["period_type"] = x.get("period_type")
@@ -358,6 +416,48 @@ def fetch_announcements(now: datetime, state: Any) -> Dict[str, Any]:
                 ev["bse_code"] = x["scrip_code"]
             if x.get("company_name"):
                 ev["company_name"] = x["company_name"]
+            # populate current figures from XBRL
+            for kk in ("sales_current_paise", "sales_prior_paise",
+                       "pat_current_paise", "pat_prior_paise",
+                       "exceptional_current_paise", "exceptional_prior_paise"):
+                if x.get(kk) is not None:
+                    ev[kk] = x.get(kk)
+            if x.get("period"):
+                ev["period"] = x.get("period")
+                p = x.get("period")
+                if p and ev.get("accounting_basis"):
+                    ev["period"] = dict(p, basis=ev.get("accounting_basis"))
+                    ev["prior_period"] = {"fy_start": p["fy_start"] - 1, "fy_end": p["fy_start"],
+                                          "quarter": p["quarter"], "basis": ev.get("accounting_basis")}
+            if x.get("basis"):
+                ev["accounting_basis"] = x.get("basis")
+            if x.get("revenue_metric"):
+                ev["revenue_metric"] = x.get("revenue_metric")
+            # YoY resolution (C5): try to fill prior-year from archive/figures
+            sym = (ev.get("nse_symbol") or "").upper()
+            basis = ev.get("accounting_basis") or ev.get("basis")
+            period = ev.get("period")
+            if sym and basis and period:
+                prior = _load_prior(sym, basis, period)
+                if prior and prior.get("parsed"):
+                    if ev.get("sales_prior_paise") is None and prior.get("sales") is not None:
+                        ev["sales_prior_paise"] = prior.get("sales")
+                    if ev.get("pat_prior_paise") is None and prior.get("pat") is not None:
+                        ev["pat_prior_paise"] = prior.get("pat")
+                    # exceptional prior: only default to 0 when prior parsed and had no exceptional fact
+                    if ev.get("exceptional_prior_paise") is None:
+                        ev["exceptional_prior_paise"] = prior.get("exc") if prior.get("exc") is not None else 0
+                    ev["yoy_resolved"] = True
+                else:
+                    ev["yoy_resolved"] = False
+                    ev.setdefault("figures_reason", "PRIOR_YEAR_FILING_UNAVAILABLE")
+                    # do not guess exceptional_prior_paise; leave None
+                    # increment unresolved-like signal via notes
+                    m.unresolved += 1
+            else:
+                ev["yoy_resolved"] = False
+            if any(ev.get(z) is not None for z in ("sales_current_paise","pat_current_paise")):
+                m.figures += 1
                 ev["issuer"] = x["company_name"]
             if x.get("audited"):
                 ev["audited"] = x["audited"]

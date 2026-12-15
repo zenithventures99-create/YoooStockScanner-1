@@ -120,6 +120,10 @@ def _paise(f: dict, units: Dict[str, str]) -> Optional[int]:
         return None
 
 
+def _fact_value(f: dict, units: Dict[str, str]) -> Optional[int]:
+    return _paise(f, units)
+
+
 def _pick(facts: List[dict], names: Tuple[str, ...], ctx: str,
           units: Dict[str, str]) -> Optional[int]:
     for n in names:
@@ -142,6 +146,57 @@ def _current_ctx(ctxs: Dict[str, dict]) -> Optional[Tuple[str, dict]]:
         if best is None or c["end"] > best[1]["end"]:
             best = (cid, c)
     return best
+
+
+def _pick_pat(facts: List[dict], ctxs: Dict[str, dict], ctx: str, cur: dict,
+              units: Dict[str, str]) -> Tuple[Optional[int], Optional[str], List[dict]]:
+    """Return (pat_paise, reason_if_none, candidates)."""
+    candidates = []
+    for f in facts:
+        if f["norm"] in _PAT and f["ctx"] == ctx:
+            candidates.append({"name": f["name"], "ctx": f["ctx"], "unit": f.get("unit"),
+                               "value": f["text"], "paise": _fact_value(f, units)})
+    if len(candidates) == 1:
+        return candidates[0]["paise"], None, candidates
+    if len(candidates) > 1:
+        # prefer profitlossforperiod over longer variants, then undimensioned INR
+        def score(c):
+            n = _norm(c["name"])
+            exact = 0 if n == "profitlossforperiod" else 1
+            unit = 0 if "INR" in str(units.get(c.get("unit") or "", "")).upper() else 1
+            dims = 0 if not (ctxs.get(c["ctx"], {}).get("dims")) else 1
+            return (exact, dims, unit)
+        ranked = sorted(candidates, key=score)
+        best = ranked[0]
+        # ambiguous if top two have same score but different values
+        if len(ranked) > 1 and score(ranked[0]) == score(ranked[1]) and ranked[0]["paise"] != ranked[1]["paise"]:
+            return None, "PAT_AMBIGUOUS_IN_CONTEXT", candidates
+        return best["paise"], None, candidates
+
+    # 0 hits in quarter context: search undimensioned contexts with same window
+    window_hits = []
+    for cid, c in ctxs.items():
+        if c.get("dims") or not c.get("start") or not c.get("end"):
+            continue
+        if c["start"] == cur["start"] and c["end"] == cur["end"] and cid != ctx:
+            for f in facts:
+                if f["norm"] in _PAT and f["ctx"] == cid:
+                    window_hits.append({"name": f["name"], "ctx": cid, "unit": f.get("unit"),
+                                        "value": f["text"], "paise": _fact_value(f, units)})
+    if len(window_hits) == 1:
+        return window_hits[0]["paise"], None, window_hits
+    if len(window_hits) > 1:
+        # same preference
+        def score(c):
+            n = _norm(c["name"])
+            exact = 0 if n == "profitlossforperiod" else 1
+            unit = 0 if "INR" in str(units.get(c.get("unit") or "", "")).upper() else 1
+            return (exact, unit)
+        ranked = sorted(window_hits, key=score)
+        if len(ranked) > 1 and score(ranked[0]) == score(ranked[1]) and ranked[0]["paise"] != ranked[1]["paise"]:
+            return None, "PAT_AMBIGUOUS_IN_CONTEXT", window_hits
+        return ranked[0]["paise"], None, window_hits
+    return None, None, []
 
 
 def describe(raw: bytes, limit: int = 40) -> dict:
@@ -168,7 +223,7 @@ def extract(raw: bytes) -> Dict[str, Any]:
         "sales_current_paise": None, "sales_prior_paise": None,
         "pat_current_paise": None, "pat_prior_paise": None,
         "exceptional_current_paise": None, "exceptional_prior_paise": None,
-        "pat_owners_current_paise": None,
+        "pat_owners_current_paise": None, "pat_candidates": [],
     }
     try:
         root = ET.fromstring(raw)
@@ -214,17 +269,82 @@ def extract(raw: bytes) -> Dict[str, Any]:
     rev = _pick(facts, _REV, cid, units)
     res["revenue_metric"] = "REVENUE_FROM_OPERATIONS" if rev is not None else None
     res["sales_current_paise"] = rev
-    res["pat_current_paise"] = _pick(facts, _PAT, cid, units)
+    pat, pat_reason, pat_candidates = _pick_pat(facts, ctxs, cid, cur, units)
+    res["pat_current_paise"] = pat
+    res["pat_candidates"] = pat_candidates
+    if pat_reason:
+        res["reason"] = pat_reason
     res["pat_owners_current_paise"] = _pick(facts, _ATTR, cid, units)
     exc = _pick(facts, _EXC, cid, units)
     res["exceptional_current_paise"] = exc if exc is not None else 0
 
     if rev is not None or res["pat_current_paise"] is not None:
         res["ok"] = True
-        res["reason"] = "NO_YOY_IN_SINGLE_FILING"
+        if not res["reason"]:
+            res["reason"] = "NO_YOY_IN_SINGLE_FILING"
     else:
-        res["reason"] = "CURRENT_FIGURES_UNREADABLE"
+        if not res["reason"]:
+            res["reason"] = "CURRENT_FIGURES_UNREADABLE"
     return res
 
 
-__all__ = ["describe", "extract"]
+def extract_annual_revenue(raw: bytes) -> Dict[str, Any]:
+    """Return annual audited RevenueFromOperations for a full-FY context.
+    Fail-closed on ambiguity.
+    """
+    res: Dict[str, Any] = {
+        "ok": False, "reason": "", "revenue_paise": None,
+        "fy_start": None, "fy_end": None, "audited": None, "basis": None,
+    }
+    try:
+        root = ET.fromstring(raw)
+    except Exception as exc:
+        res["reason"] = "XML_PARSE_FAILED:" + type(exc).__name__
+        return res
+    ctxs, units, facts = _contexts(root), _units(root), _facts(root)
+    if not facts:
+        res["reason"] = "NO_FACTS"
+        return res
+    audited_txt = (_text_fact(facts, "WhetherResultsAreAuditedOrUnaudited") or "")
+    audited_lower = audited_txt.lower()
+    is_audited = ("audited" in audited_lower) and ("unaudited" not in audited_lower)
+    res["audited"] = is_audited
+    nb = (_text_fact(facts, "NatureOfReportStandaloneConsolidated") or "").lower()
+    if "consolidated" in nb and "standalone" not in nb:
+        res["basis"] = "CONSOLIDATED"
+    elif "standalone" in nb:
+        res["basis"] = "STANDALONE"
+    # find full-year undimensioned context 350-380 days
+    fy_ctx = None
+    for cid, c in ctxs.items():
+        if c.get("dims") or not c.get("start") or not c.get("end"):
+            continue
+        days = (c["end"] - c["start"]).days
+        if 350 <= days <= 380:
+            if fy_ctx is None or c["end"] > fy_ctx[1]["end"]:
+                fy_ctx = (cid, c)
+    if fy_ctx is None:
+        res["reason"] = "FY_CONTEXT_UNRESOLVED"
+        return res
+    cid, c = fy_ctx
+    res["fy_start"] = c["start"].year
+    res["fy_end"] = c["end"].year
+    # revenue fact in that context
+    hits = [f for f in facts if f["norm"] in _REV and f["ctx"] == cid]
+    if len(hits) != 1:
+        res["reason"] = "FY_REVENUE_AMBIGUOUS" if len(hits) > 1 else "FY_REVENUE_NOT_FOUND"
+        return res
+    paise = _paise(hits[0], units)
+    if paise is None or paise <= 0:
+        res["reason"] = "FY_REVENUE_UNREADABLE"
+        return res
+    res["revenue_paise"] = paise
+    if not is_audited:
+        res["reason"] = "FY_NOT_AUDITED"
+        return res
+    res["ok"] = True
+    res["reason"] = "OK"
+    return res
+
+
+__all__ = ["describe", "extract", "extract_annual_revenue"]

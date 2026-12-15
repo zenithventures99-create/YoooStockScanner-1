@@ -87,11 +87,30 @@ class LiveTelegramTransport:
             return SendResult(outcome=OUTCOME_PERMANENT,
                               detail=str(data.get("description", ""))[:300])
         except urllib.error.HTTPError as exc:
+            body = ""
+            try:
+                body = exc.read().decode("utf-8", errors="replace")
+            except Exception:
+                body = ""
+            retry_after = None
+            desc = ""
+            try:
+                j = json.loads(body) if body else {}
+                params = j.get("parameters") or {}
+                if "retry_after" in params:
+                    retry_after = int(params.get("retry_after"))
+                desc = str(j.get("description") or "")
+            except Exception:
+                desc = body[:200]
             if exc.code == 429:
-                return SendResult(outcome=OUTCOME_RETRYABLE, detail="429 rate limit")
+                return SendResult(outcome=OUTCOME_RETRYABLE,
+                                  detail=("429 rate limit" + (": " + desc if desc else ""))[:300],
+                                  retry_after=retry_after)
             if exc.code in (400, 401, 403, 404):
-                return SendResult(outcome=OUTCOME_PERMANENT, detail="HTTP {}".format(exc.code))
-            return SendResult(outcome=OUTCOME_UNKNOWN, detail="HTTP {}".format(exc.code))
+                return SendResult(outcome=OUTCOME_PERMANENT,
+                                  detail=("HTTP {} {}".format(exc.code, desc)).strip()[:300])
+            return SendResult(outcome=OUTCOME_UNKNOWN,
+                              detail=("HTTP {} {}".format(exc.code, desc)).strip()[:300])
         except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as exc:
             return SendResult(outcome=OUTCOME_UNKNOWN, detail=str(exc)[:200])
         except Exception as exc:

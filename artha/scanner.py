@@ -8,7 +8,8 @@ from . import policy, reports, sources
 from .engines import results_surge, big_orders
 from .locking import StateLock, LockUnavailable
 from .state import (LocalStateStore, GitHubStateStore, Outbox, generate_alert_id,
-                    deliver_alert, CorruptStateError, ALERT_QUEUED, ALERT_IN_PROGRESS, ALERT_PARTIAL)
+                    deliver_alert, CorruptStateError, ALERT_QUEUED, ALERT_IN_PROGRESS, ALERT_PARTIAL,
+                    PART_SENT, PART_DELIVERY_FAILED, PART_DELIVERY_UNKNOWN)
 from .telegram import get_transport, TelegramError
 
 IST = timezone(timedelta(hours=5, minutes=30))
@@ -75,6 +76,7 @@ def run(policy_path, state_path, fixtures_path=None, *, dry_run=True, mode="FIXT
     rep = {"mode": mode, "dry_run": dry_run, "operational_scan": False,
            "acquisition_status": ACQ_NI, "started_at": datetime.now(IST).isoformat(),
            "events_processed": 0, "qualified": 0, "alerts_sent": 0,
+           "alerts_failed": 0, "alerts_unknown": 0,
            "failures": [], "source_status": {}}
     pol = policy.load_policy(policy_path)
     if mode == "LIVE" and not dry_run and not policy.production_eligible(pol):
@@ -105,9 +107,16 @@ def run(policy_path, state_path, fixtures_path=None, *, dry_run=True, mode="FIXT
                     rep["pending_documents"] = len(ob.state.checkpoints.get("pending_docs") or {})
                     for a in rep["coverage_alerts"]:
                         _send_operator_alert(a)
-                    for name, st in rep["source_status"].items():
-                        if not st.get("ok"):
-                            _send_operator_alert("Source {} failed: {}".format(name, st.get("detail", "")))
+                        # M7: record source outages on ok=False
+                        for name, st in rep["source_status"].items():
+                            if not st.get("ok"):
+                                ob.state.source_outages.append({
+                                    "source_id": name,
+                                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                                    "detail": str(st.get("detail", ""))[:300],
+                                })
+                                ob.state.source_outages = ob.state.source_outages[-200:]
+                                _send_operator_alert("Source {} failed: {}".format(name, st.get("detail", "")))
                 except ImportError as imp_exc:
                     rep["acquisition_status"] = ACQ_UN
                     rep["failures"].append("ACQUISITION_UNAVAILABLE: {}".format(imp_exc))
@@ -167,8 +176,19 @@ def run(policy_path, state_path, fixtures_path=None, *, dry_run=True, mode="FIXT
                 if tr:
                     for aid in sorted(ob.state.alerts):
                         if ob.state.alerts[aid]["status"] in (ALERT_QUEUED, ALERT_IN_PROGRESS, ALERT_PARTIAL):
+                            before = {i: p.get("status") for i, p in enumerate(ob.state.alerts[aid]["parts"])}
                             deliver_alert(ob, aid, tr)
-                            rep["alerts_sent"] += 1
+                            for i, p in enumerate(ob.state.alerts[aid]["parts"]):
+                                if before.get(i) != p.get("status") and p.get("status") == PART_SENT:
+                                    rep["alerts_sent"] += 1
+                                elif before.get(i) != p.get("status") and p.get("status") == PART_DELIVERY_FAILED:
+                                    rep["alerts_failed"] = rep.get("alerts_failed", 0) + 1
+                                elif before.get(i) != p.get("status") and p.get("status") == PART_DELIVERY_UNKNOWN:
+                                    rep["alerts_unknown"] = rep.get("alerts_unknown", 0) + 1
+            # H3: operator channel must be configured for live/production-visible runs
+            if not os.environ.get("OPERATOR_CHAT_ID", "").strip():
+                rep.setdefault("failures", []).append("OPERATOR_CHANNEL_UNCONFIGURED")
+                rep.setdefault("coverage_alerts", []).append("OPERATOR_CHANNEL_UNCONFIGURED")
             ob.save()
     except LockUnavailable as exc:
         return 3, {"fatal": "LOCK_UNAVAILABLE", "detail": str(exc)}

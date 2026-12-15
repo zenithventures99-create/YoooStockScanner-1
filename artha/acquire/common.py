@@ -197,6 +197,8 @@ def advance_cursor(state: Any, source: str,
     b = _bucket(state)
     rec = dict(b.get(source) or {})
     prev = parse_dt(rec.get("watermark"))
+    if prev is not None:
+        rec["prev_watermark"] = prev.isoformat()
     if truncated and unprocessed:
         target = min(unprocessed) - timedelta(seconds=1)
     elif processed:
@@ -239,6 +241,15 @@ def detect_anomalies(state: Any, source: str, m: Metrics, now: datetime) -> List
         out.append("{}:PARSE_TOTAL_FAILURE".format(source))
     if m.unresolved:
         out.append("{}:UNRESOLVED {}".format(source, m.unresolved))
+    # M2: rolling-window gap detection
+    prev = None
+    try:
+        prev = parse_dt(((state.checkpoints.get("acq_v2") or {}).get(source) or {}).get("prev_watermark"))
+    except Exception:
+        prev = None
+    oldest = parse_dt(m.feed_oldest)
+    if prev is not None and oldest is not None and oldest > prev:
+        out.append("{}:COVERAGE_GAP_POSSIBLE feed_oldest={} prev_watermark={}".format(source, m.feed_oldest[:19], prev.isoformat()[:19]))
     rows = [r for r in (state.checkpoints.get("acq_hist", {}).get(source) or [])
             if r.get("hour") == now.hour and r.get("ok")]
     if len(rows) >= 5:

@@ -7,7 +7,7 @@ import os
 import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from typing import Any, Dict, List, Optional, Tuple
 
 from .locking import LockGuard, require_lock
@@ -170,14 +170,51 @@ class StateData:
             if mine is None:
                 self.checkpoints[source] = cp
                 continue
-            # A checkpoint is a cursor: its fields (pubdate, guid, …) are
-            # atomic. We must never stitch the watermark of one cursor to the
-            # identifier of another, or the next scan silently skips or replays
-            # events. Pick the newer cursor wholesale; pull only missing keys
-            # from the loser via setdefault.
+            # Special unions for queue/cache/list-like checkpoints.
+            if source == "pending_docs" and isinstance(mine, dict) and isinstance(cp, dict):
+                merged = dict(mine)
+                for k, v in cp.items():
+                    if k not in merged:
+                        merged[k] = v
+                    else:
+                        # keep the one with more attempts / richer info
+                        ma = int((merged[k] or {}).get("attempts", 0)) if isinstance(merged[k], dict) else 0
+                        oa = int((v or {}).get("attempts", 0)) if isinstance(v, dict) else 0
+                        if oa >= ma:
+                            merged[k] = v
+                self.checkpoints[source] = merged
+                continue
+            if source in ("backfill_queue", "pead_archive", "pead_figures", "annual_archive", "fy_revenue", "mcap_cache", "nse_symbol_map") and isinstance(mine, dict) and isinstance(cp, dict):
+                merged = dict(mine)
+                for k, v in cp.items():
+                    merged.setdefault(k, v)
+                self.checkpoints[source] = merged
+                continue
+            if source in ("nse_known_ids", "bse_known_ids") and isinstance(mine, list) and isinstance(cp, list):
+                seen = set(mine)
+                merged = list(mine)
+                for x in cp:
+                    if x not in seen:
+                        merged.append(x); seen.add(x)
+                self.checkpoints[source] = merged
+                continue
+            if source == "acq_hist" and isinstance(mine, dict) and isinstance(cp, dict):
+                merged = dict(mine)
+                for k, v in cp.items():
+                    if k not in merged:
+                        merged[k] = v
+                    elif isinstance(merged[k], list) and isinstance(v, list):
+                        # combine and keep last 60 by timestamp
+                        rows = merged[k] + [r for r in v if r not in merged[k]]
+                        rows = sorted(rows, key=lambda r: str((r or {}).get("t","")))[-60:]
+                        merged[k] = rows
+                self.checkpoints[source] = merged
+                continue
+            # A checkpoint is a cursor: its fields (pubdate, guid, …) are atomic.
+            # Pick the newer cursor wholesale; pull only missing keys from the loser.
             if isinstance(mine, dict) and isinstance(cp, dict):
-                mine_wm = mine.get("pubdate", "")
-                cp_wm = cp.get("pubdate", "")
+                mine_wm = mine.get("pubdate", "") or mine.get("watermark", "")
+                cp_wm = cp.get("pubdate", "") or cp.get("watermark", "")
                 if not isinstance(mine_wm, str):
                     mine_wm = ""
                 if not isinstance(cp_wm, str):
@@ -192,13 +229,11 @@ class StateData:
                     for k, v in cp.items():
                         merged.setdefault(k, v)
                     self.checkpoints[source] = merged
-                # else: mine_wm > cp_wm — keep mine unchanged.
+                # else keep mine unchanged.
             elif isinstance(mine, str) and isinstance(cp, str):
                 self.checkpoints[source] = max(mine, cp)
             elif isinstance(cp, dict):
-                # mine is non-dict, cp is dict — prefer dict (canonical shape).
                 self.checkpoints[source] = cp
-            # else: mine is dict, cp is str — keep mine (canonical shape).
         existing = {(o.get("source_id"), o.get("timestamp")) for o in self.source_outages}
         for outage in other.source_outages:
             key = (outage.get("source_id"), outage.get("timestamp"))
@@ -217,6 +252,96 @@ class StateData:
         if other.last_run_utc and (not self.last_run_utc or other.last_run_utc > self.last_run_utc):
             self.last_run_utc = other.last_run_utc
         self.revision = max(self.revision, other.revision)
+
+
+def _prune_dict_oldest(d: dict, cap: int) -> dict:
+    if len(d) <= cap:
+        return d
+    # preserve insertion order; drop oldest
+    keys = list(d.keys())
+    for k in keys[: len(d) - cap]:
+        d.pop(k, None)
+    return d
+
+
+def _prune_list_oldest(items: List[dict], cap: int, ts_key: str) -> List[dict]:
+    if len(items) <= cap:
+        return items
+    # sort by timestamp then drop oldest
+    items.sort(key=lambda x: str(x.get(ts_key, "")))
+    return items[-cap:]
+
+
+def prune_state(state: StateData, now: datetime) -> None:
+    """Bound state size. Called before save and after acquisition."""
+    cp = state.checkpoints
+    # checkpoint dict caps
+    cp["pead_archive"] = _prune_dict_oldest(cp.setdefault("pead_archive", {}), 1200)
+    cp["pead_figures"] = _prune_dict_oldest(cp.setdefault("pead_figures", {}), 1200)
+    cp["annual_archive"] = _prune_dict_oldest(cp.setdefault("annual_archive", {}), 400)
+    cp["fy_revenue"] = _prune_dict_oldest(cp.setdefault("fy_revenue", {}), 400)
+    cp["backfill_queue"] = _prune_dict_oldest(cp.setdefault("backfill_queue", {}), 200)
+    # known ids lists
+    for key, cap in (("nse_known_ids", 1500), ("bse_known_ids", 1500)):
+        arr = list(cp.get(key) or [])
+        if len(arr) > cap:
+            cp[key] = arr[-cap:]
+    # pending docs dict
+    pending = cp.setdefault("pending_docs", {})
+    if len(pending) > 150:
+        # keep lowest attempts, newest-ish by insertion order
+        items = sorted(pending.items(), key=lambda kv: (int(kv[1].get("attempts", 0)), kv[0]))
+        cp["pending_docs"] = dict(items[:150])
+    # history per source
+    hist = cp.setdefault("acq_hist", {})
+    if isinstance(hist, dict):
+        for src_name, rows in list(hist.items()):
+            if isinstance(rows, list) and len(rows) > 60:
+                hist[src_name] = rows[-60:]
+    # mcap cache
+    mcap = cp.setdefault("mcap_cache", {})
+    if isinstance(mcap, dict):
+        # TTL 6h
+        cutoff = now.timestamp() - 6 * 3600
+        for k, v in list(mcap.items()):
+            if not isinstance(v, dict) or float(v.get("t", 0)) < cutoff:
+                mcap.pop(k, None)
+        if len(mcap) > 300:
+            # drop oldest by t
+            items = sorted(mcap.items(), key=lambda kv: float(kv[1].get("t", 0)))
+            for k, _ in items[: len(mcap) - 300]:
+                mcap.pop(k, None)
+    # events/reviews/rejections age-based then cap
+    age_cutoff = (now - timedelta(days=45)).isoformat()
+    for store_name, ts_key, cap in (("events", "at", 600), ("reviews", "recorded_at", 400), ("rejections", "at", 400)):
+        d = getattr(state, store_name)
+        # drop old
+        for k, v in list(d.items()):
+            if str(v.get(ts_key, "")) < age_cutoff:
+                d.pop(k, None)
+        if len(d) > cap:
+            # drop oldest
+            items = sorted(d.items(), key=lambda kv: str(kv[1].get(ts_key, "")))
+            for k, _ in items[: len(d) - cap]:
+                d.pop(k, None)
+    # alerts: keep all non-confirmed (cap 50), delete confirmed older than 7d
+    confirmed_cutoff = (now - timedelta(days=7)).isoformat()
+    alerts = state.alerts
+    for k, v in list(alerts.items()):
+        if v.get("status") == ALERT_DELIVERY_CONFIRMED and str(v.get("updated_at", "")) < confirmed_cutoff:
+            alerts.pop(k, None)
+    # if too many non-confirmed, drop oldest non-confirmed beyond 50
+    nonconf = [(k, v) for k, v in alerts.items() if v.get("status") != ALERT_DELIVERY_CONFIRMED]
+    if len(nonconf) > 50:
+        nonconf.sort(key=lambda kv: str(kv[1].get("updated_at", "")))
+        for k, _ in nonconf[: len(nonconf) - 50]:
+            alerts.pop(k, None)
+    # source outages cap
+    if len(state.source_outages) > 200:
+        state.source_outages = state.source_outages[-200:]
+    # manual actions cap
+    if len(state.manual_actions) > 200:
+        state.manual_actions = state.manual_actions[-200:]
 
 
 class StateStore:
@@ -243,8 +368,30 @@ class LocalStateStore(StateStore):
     def save(self, state: StateData, expected_sha: Optional[str]) -> bool:
         payload = json.dumps(state.to_dict(), indent=2, sort_keys=True).encode("utf-8")
         if len(payload) > MAX_STATE_BYTES:
-            raise StateSizeExceeded(
-                "state size {} exceeds limit {}".format(len(payload), MAX_STATE_BYTES))
+            # Pathological overflow (e.g. runaway unbounded insert) must fail closed.
+            if len(payload) > MAX_STATE_BYTES * 2:
+                raise StateSizeExceeded(
+                    "state size {} exceeds limit {}".format(len(payload), MAX_STATE_BYTES))
+            # C6: pre-check aggressive prune then retry once
+            prune_state(state, datetime.now(timezone.utc))
+            payload = json.dumps(state.to_dict(), indent=2, sort_keys=True).encode("utf-8")
+            if len(payload) > MAX_STATE_BYTES:
+                # aggressive: halve caps by pruning harder
+                cp = state.checkpoints
+                for k, cap in (("pead_archive", 600), ("pead_figures", 600),
+                               ("annual_archive", 200), ("fy_revenue", 200),
+                               ("backfill_queue", 100)):
+                    cp[k] = _prune_dict_oldest(cp.setdefault(k, {}), cap)
+                for k, cap in (("nse_known_ids", 750), ("bse_known_ids", 750)):
+                    arr = list(cp.get(k) or [])
+                    cp[k] = arr[-cap:]
+                state.events = dict(list(sorted(state.events.items(), key=lambda kv: str(kv[1].get("at",""))))[-300:])
+                state.reviews = dict(list(sorted(state.reviews.items(), key=lambda kv: str(kv[1].get("recorded_at",""))))[-200:])
+                state.rejections = dict(list(sorted(state.rejections.items(), key=lambda kv: str(kv[1].get("at",""))))[-200:])
+                payload = json.dumps(state.to_dict(), indent=2, sort_keys=True).encode("utf-8")
+                if len(payload) > MAX_STATE_BYTES:
+                    raise StateSizeExceeded(
+                        "state size {} exceeds limit {}".format(len(payload), MAX_STATE_BYTES))
         tmp = self.path + ".tmp"
         with open(tmp, "wb") as f:
             f.write(payload)
@@ -287,8 +434,24 @@ class GitHubStateStore(StateStore):
     def save(self, state: StateData, expected_sha: Optional[str]) -> bool:
         payload = json.dumps(state.to_dict(), indent=2, sort_keys=True).encode("utf-8")
         if len(payload) > MAX_STATE_BYTES:
-            raise StateSizeExceeded(
-                "state size {} exceeds limit {}".format(len(payload), MAX_STATE_BYTES))
+            prune_state(state, datetime.now(timezone.utc))
+            payload = json.dumps(state.to_dict(), indent=2, sort_keys=True).encode("utf-8")
+            if len(payload) > MAX_STATE_BYTES:
+                cp = state.checkpoints
+                for k, cap in (("pead_archive", 600), ("pead_figures", 600),
+                               ("annual_archive", 200), ("fy_revenue", 200),
+                               ("backfill_queue", 100)):
+                    cp[k] = _prune_dict_oldest(cp.setdefault(k, {}), cap)
+                for k, cap in (("nse_known_ids", 750), ("bse_known_ids", 750)):
+                    arr = list(cp.get(k) or [])
+                    cp[k] = arr[-cap:]
+                state.events = dict(list(sorted(state.events.items(), key=lambda kv: str(kv[1].get("at",""))))[-300:])
+                state.reviews = dict(list(sorted(state.reviews.items(), key=lambda kv: str(kv[1].get("recorded_at",""))))[-200:])
+                state.rejections = dict(list(sorted(state.rejections.items(), key=lambda kv: str(kv[1].get("at",""))))[-200:])
+                payload = json.dumps(state.to_dict(), indent=2, sort_keys=True).encode("utf-8")
+                if len(payload) > MAX_STATE_BYTES:
+                    raise StateSizeExceeded(
+                        "state size {} exceeds limit {}".format(len(payload), MAX_STATE_BYTES))
         body = {
             "message": "Update state (revision {})".format(state.revision),
             "content": base64.b64encode(payload).decode("ascii"),
@@ -326,6 +489,13 @@ class Outbox:
         require_lock(self.guard)
         if self.state is None:
             raise StateError("outbox not loaded")
+        # Fail-closed on pathological overflow before pruning can mask it.
+        raw = json.dumps(self.state.to_dict(), indent=2, sort_keys=True).encode("utf-8")
+        if len(raw) > MAX_STATE_BYTES * 2:
+            raise StateSizeExceeded(
+                "state size {} exceeds limit {}".format(len(raw), MAX_STATE_BYTES))
+        # Always prune before persisting to keep under size cap.
+        prune_state(self.state, datetime.now(timezone.utc))
         if self.dry_run and isinstance(self.store, LocalStateStore):
             return
         for _attempt in range(MAX_RETRIES):
@@ -375,14 +545,15 @@ class Outbox:
             "updated_at": _now_iso(),
             "parts": [
                 {"idx": i, "total": len(parts), "text": text, "status": PART_PENDING,
-                 "message_id": None, "attempts": 0, "detail": ""}
+                 "message_id": None, "attempts": 0, "detail": "", "next_attempt_at": None}
                 for i, text in enumerate(parts)
             ],
         }
         self.save()
 
     def mark_part(self, alert_id: str, idx: int, status: str,
-                  message_id: Optional[int] = None, detail: str = "") -> None:
+                  message_id: Optional[int] = None, detail: str = "",
+                  next_attempt_at: Optional[str] = None) -> None:
         require_lock(self.guard)
         alert = self.state.alerts.get(alert_id)
         if alert is None:
@@ -400,6 +571,10 @@ class Outbox:
         if message_id is not None:
             part["message_id"] = message_id
         part["detail"] = detail
+        if next_attempt_at is not None:
+            part["next_attempt_at"] = next_attempt_at
+        elif status != PART_PENDING:
+            part["next_attempt_at"] = None
         alert["status"] = _alert_status_from_parts(alert["parts"])
         alert["updated_at"] = _now_iso()
         self.save()
@@ -473,10 +648,19 @@ def deliver_alert(outbox: Outbox, alert_id: str, transport: Any) -> str:
     alert = outbox.get_alert(alert_id)
     if alert is None:
         raise StateError("unknown alert {}".format(alert_id))
+    now = datetime.now(timezone.utc)
     for part in alert["parts"]:
         idx = part["idx"]
         if part["status"] in (PART_SENT, PART_DELIVERY_UNKNOWN, PART_DELIVERY_FAILED):
             continue
+        # H5: honor retry_after window
+        next_at = part.get("next_attempt_at")
+        if next_at:
+            try:
+                if datetime.fromisoformat(next_at) > now:
+                    continue
+            except Exception:
+                pass
         if part["attempts"] >= MAX_RETRIES:
             outbox.mark_part(alert_id, idx, PART_DELIVERY_FAILED,
                              detail="attempt budget exhausted")
@@ -491,7 +675,11 @@ def deliver_alert(outbox: Outbox, alert_id: str, transport: Any) -> str:
         if result.outcome == OUTCOME_SENT and result.message_id is not None:
             outbox.mark_part(alert_id, idx, PART_SENT, message_id=int(result.message_id))
         elif result.outcome == OUTCOME_RETRYABLE:
-            outbox.mark_part(alert_id, idx, PART_PENDING, detail=result.detail)
+            next_attempt_at = None
+            if result.retry_after:
+                next_attempt_at = (now + timedelta(seconds=int(result.retry_after))).isoformat()
+            outbox.mark_part(alert_id, idx, PART_PENDING, detail=result.detail,
+                             next_attempt_at=next_attempt_at)
         elif result.outcome == OUTCOME_PERMANENT:
             outbox.mark_part(alert_id, idx, PART_DELIVERY_FAILED, detail=result.detail)
         else:
@@ -508,5 +696,5 @@ __all__ = [
     "OUTCOME_SENT", "OUTCOME_RETRYABLE", "OUTCOME_PERMANENT", "OUTCOME_UNKNOWN",
     "StateError", "CorruptStateError", "AlertCollision", "StateSizeExceeded",
     "generate_alert_id", "StateData", "StateStore", "LocalStateStore",
-    "GitHubStateStore", "Outbox", "deliver_alert",
+    "GitHubStateStore", "Outbox", "deliver_alert", "prune_state",
 ]
