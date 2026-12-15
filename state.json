@@ -20,7 +20,13 @@
     }
   },
   "checkpoints": {
-    "acq_alerts": [],
+    "acq_alerts": [
+      "nse:UNRESOLVED 12",
+      "MCAP_UNAVAILABLE LAMOSAIC",
+      "MCAP_UNAVAILABLE ICELCO",
+      "MCAP_UNAVAILABLE JBFIND",
+      "MCAP_UNAVAILABLE UTKAL"
+    ],
     "acq_hist": {
       "bse": [
         {
@@ -30,6 +36,14 @@
           "p": "xml",
           "r": 0,
           "t": "2026-12-11T23:59:25.715890+05:30"
+        },
+        {
+          "discovered": 0,
+          "hour": 23,
+          "ok": true,
+          "paths": "xml",
+          "retrieved": 0,
+          "t": "2026-12-15T23:49:57.540969+05:30"
         }
       ],
       "nse": [
@@ -40,6 +54,14 @@
           "p": "fin_json,res_rss,ann_json,ann_rss",
           "r": 24,
           "t": "2026-12-11T23:59:25.715890+05:30"
+        },
+        {
+          "discovered": 5171,
+          "hour": 23,
+          "ok": true,
+          "paths": "fin_json,res_rss,ann_json,ann_rss",
+          "retrieved": 29,
+          "t": "2026-12-15T23:49:57.540969+05:30"
         }
       ]
     },
@@ -47,52 +69,2804 @@
       "bse": {
         "feed_newest": "",
         "feed_oldest": "",
-        "last_run": "2026-12-11T23:59:25.715890+05:30",
+        "last_run": "2026-12-15T23:49:57.540969+05:30",
+        "prev_watermark": "2026-12-11T21:59:25.715890+05:30",
         "pubdate": "2026-12-11T21:59:25.715890+05:30",
         "watermark": "2026-12-11T21:59:25.715890+05:30"
       },
       "nse": {
-        "feed_newest": "2026-12-11T23:53:18+05:30",
+        "feed_newest": "2026-12-15T23:23:09+05:30",
         "feed_oldest": "2025-01-07T15:35:20+05:30",
-        "last_run": "2026-12-11T23:59:25.715890+05:30",
-        "pubdate": "2026-12-11T23:53:18+05:30",
-        "watermark": "2026-12-11T23:53:18+05:30"
+        "last_run": "2026-12-15T23:49:57.540969+05:30",
+        "prev_watermark": "2026-12-11T23:53:18+05:30",
+        "pubdate": "2026-12-15T23:23:09+05:30",
+        "watermark": "2026-12-15T23:23:09+05:30"
       }
     },
     "acquire_cursor": {
       "bse": "2026-12-11T01:40:10.488205+05:30",
       "nse": "2026-12-10T12:47:45+05:30"
     },
-    "annual_archive": {},
-    "backfill_queue": {},
+    "annual_archive": {
+      "20MICRONS": [
+        {
+          "audited": "Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117527_1359067_23012025011312.xml"
+        },
+        {
+          "audited": "Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117526_1359063_23012025011146.xml"
+        }
+      ],
+      "3PLAND": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117351_1350666_18012025035500.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117349_1350631_18012025034855.xml"
+        }
+      ],
+      "5PAISA": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117334_1349980_17012025062827.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117333_1349962_17012025062614.xml"
+        }
+      ],
+      "ABREL": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117439_1355490_21012025050527.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117438_1355467_21012025050126.xml"
+        }
+      ],
+      "ACCELYA": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117502_1357366_22012025070902.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117501_1357360_22012025070624.xml"
+        }
+      ],
+      "ADANIGREEN": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117577_1359751_23012025075549.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117569_1359714_23012025073724.xml"
+        }
+      ],
+      "ADROITINFO": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117504_1357401_22012025073213.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117503_1357398_22012025073037.xml"
+        }
+      ],
+      "AEROFLEX": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117250_1346570_15012025064118.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117249_1346553_15012025063709.xml"
+        }
+      ],
+      "AETHER": [
+        {
+          "audited": "Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117320_1349413_17012025043753.xml"
+        },
+        {
+          "audited": "Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117319_1349406_17012025043638.xml"
+        }
+      ],
+      "AGASTYAEN": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117273_1347465_16012025040952.xml"
+        }
+      ],
+      "AGI": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117411_1353573_20012025063546.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117410_1353552_20012025063336.xml"
+        }
+      ],
+      "AIIL": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117258_1346738_15012025100337.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117257_1346734_15012025095856.xml"
+        }
+      ],
+      "AKG": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117513_1358890_23012025110037.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117512_1358887_23012025105851.xml"
+        }
+      ],
+      "ALIVUS": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117546_1359370_23012025051508.xml"
+        }
+      ],
+      "ALLDIGI": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117541_1359276_23012025041210.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117540_1359271_23012025041022.xml"
+        }
+      ],
+      "ALOKINDS": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117263_1347136_16012025022152.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117262_1347122_16012025021538.xml"
+        }
+      ],
+      "AMBER": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117592_1359980_24012025121327.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117591_1359976_24012025121028.xml"
+        }
+      ],
+      "ANANDRATHI": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117219_1344926_14012025033644.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117218_1344884_14012025031746.xml"
+        }
+      ],
+      "ANGELONE": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117213_1344410_13012025085025.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117212_1344408_13012025084656.xml"
+        }
+      ],
+      "APLAPOLLO": [
+        {
+          "audited": "Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117391_1352483_20012025035239.xml"
+        },
+        {
+          "audited": "Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117389_1352462_20012025035044.xml"
+        }
+      ],
+      "ATLASCYCLE": [
+        {
+          "audited": "Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117311_1348895_17012025021714.xml"
+        }
+      ],
+      "AURUM": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117462_1356762_22012025122228.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117461_1356758_22012025121714.xml"
+        }
+      ],
+      "AVANTEL": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117359_1350848_18012025044104.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117358_1350815_18012025043218.xml"
+        }
+      ],
+      "AXISBANK": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117296_1348238_16012025080654.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117295_1348235_16012025080546.xml"
+        }
+      ],
+      "BAJAJNIV": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117248_1346526_15012025062237.xml"
+        }
+      ],
+      "BEPL": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117275_1347495_16012025041937.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117274_1347490_16012025041746.xml"
+        }
+      ],
+      "BLAL": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117590_1359919_24012025112118.xml"
+        }
+      ],
+      "BLBLIMITED": [
+        {
+          "audited": "Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117482_1357094_22012025044428.xml"
+        }
+      ],
+      "BLUECOAST": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117350_1350655_18012025035259.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117347_1350597_18012025034502.xml"
+        }
+      ],
+      "BPCL": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117517_1358921_23012025112749.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117515_1358911_23012025112550.xml"
+        }
+      ],
+      "CANFINHOME": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117373_1351225_18012025074030.xml"
+        }
+      ],
+      "CEATLTD": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117267_1347251_16012025030302.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117266_1347243_16012025030149.xml"
+        }
+      ],
+      "CENTRALBK": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117418_1353740_20012025070541.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117416_1353729_20012025070422.xml"
+        }
+      ],
+      "CESC": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117205_1343102_11012025094756.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117204_1343097_11012025094442.xml"
+        }
+      ],
+      "CHENNPETRO": [
+        {
+          "audited": "Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117369_1351099_18012025055955.xml"
+        },
+        {
+          "audited": "Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117368_1351091_18012025055658.xml"
+        }
+      ],
+      "CIGNITITEC": [
+        {
+          "audited": "Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117511_1357495_22012025092606.xml"
+        },
+        {
+          "audited": "Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117510_1357492_22012025092230.xml"
+        }
+      ],
+      "COFORGE": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117559_1359616_23012025064350.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117557_1359604_23012025064031.xml"
+        }
+      ],
+      "CYIENT": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117574_1359735_23012025074234.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117572_1359724_23012025074029.xml"
+        }
+      ],
+      "CYIENTDLM": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117464_1356771_22012025122751.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117463_1356766_22012025122453.xml"
+        }
+      ],
+      "DALBHARAT": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117443_1355638_21012025054036.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117442_1355625_21012025053900.xml"
+        }
+      ],
+      "DAVANGERE": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117357_1350780_18012025042455.xml"
+        }
+      ],
+      "DBCORP": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117265_1347167_16012025022843.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117264_1347155_16012025022608.xml"
+        }
+      ],
+      "DBSTOCKBRO": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117234_1346157_15012025043636.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117233_1346154_15012025043400.xml"
+        }
+      ],
+      "DCMSHRIRAM": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117377_1351325_19012025123241.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117376_1351317_19012025120430.xml"
+        }
+      ],
+      "DELTACORP": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117223_1345220_14012025054439.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117222_1345215_14012025054228.xml"
+        }
+      ],
+      "DEN": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117209_1344327_13012025073007.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117208_1344317_13012025072616.xml"
+        }
+      ],
+      "DGCONTENT": [
+        {
+          "audited": "Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117279_1347567_16012025043712.xml"
+        },
+        {
+          "audited": "Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117277_1347549_16012025043502.xml"
+        }
+      ],
+      "DIXON": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117401_1353114_20012025053427.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117400_1353088_20012025053124.xml"
+        }
+      ],
+      "DMART": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117203_1343091_11012025091534.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117202_1343088_11012025091348.xml"
+        }
+      ],
+      "E2E": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117536_1359142_23012025023412.xml"
+        }
+      ],
+      "EIMCOELECO": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117455_1356630_22012025092740.xml"
+        }
+      ],
+      "ELECON": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117486_1357132_22012025050223.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117485_1357127_22012025045926.xml"
+        }
+      ],
+      "EMBDL": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117193_1342453_10012025064807.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117192_1342440_10012025064547.xml"
+        }
+      ],
+      "ETERNAL": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117409_1353529_20012025062946.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117408_1353522_20012025062858.xml"
+        }
+      ],
+      "GANESHHOU": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117361_1350889_18012025045142.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117360_1350877_18012025044954.xml"
+        }
+      ],
+      "GMBREW": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117175_1339068_08012025103842.xml"
+        }
+      ],
+      "GNA": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117187_1342141_10012025050254.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117186_1342116_10012025045441.xml"
+        }
+      ],
+      "GRAVITA": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117523_1358961_23012025114746.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117522_1358958_23012025114558.xml"
+        }
+      ],
+      "GREAVESCOT": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117555_1359584_23012025063033.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117553_1359562_23012025062126.xml"
+        }
+      ],
+      "GTPL": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117189_1342229_10012025052605.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117188_1342221_10012025052319.xml"
+        }
+      ],
+      "GULFPETRO": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117367_1351056_18012025054643.xml"
+        }
+      ],
+      "HATHWAY": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117230_1345741_15012025125157.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117227_1345367_14012025065140.xml"
+        },
+        {
+          "audited": "Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117226_1345358_14012025064941.xml"
+        }
+      ],
+      "HATSUN": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117310_1348849_17012025014711.xml"
+        }
+      ],
+      "HAVELLS": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117302_1348327_17012025091331.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117289_1348050_16012025065426.xml"
+        }
+      ],
+      "HCLTECH": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117225_1345251_14012025055334.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117224_1345238_14012025054901.xml"
+        }
+      ],
+      "HDFCAMC": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117221_1344944_14012025034330.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117220_1344935_14012025033931.xml"
+        }
+      ],
+      "HDFCBANK": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117525_1359016_23012025122721.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117524_1359008_23012025122553.xml"
+        }
+      ],
+      "HERITGFOOD": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117494_1357272_22012025061125.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117493_1357269_22012025060946.xml"
+        }
+      ],
+      "HINDPETRO": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117573_1359728_23012025074043.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117570_1359717_23012025073821.xml"
+        }
+      ],
+      "HINDUNILVR": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117507_1357438_22012025081234.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117506_1357422_22012025080113.xml"
+        }
+      ],
+      "HSCL": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117215_1344634_14012025121107.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117214_1344609_14012025115832.xml"
+        }
+      ],
+      "HUDCO": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117535_1359140_23012025023327.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117534_1359135_23012025023203.xml"
+        }
+      ],
+      "IBULLSLTD": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117191_1342365_10012025061444.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117190_1342357_10012025061332.xml"
+        }
+      ],
+      "IDBI": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117403_1353149_20012025054006.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117402_1353146_20012025053919.xml"
+        }
+      ],
+      "IEL": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117260_1346827_16012025110529.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117259_1346820_16012025110147.xml"
+        }
+      ],
+      "IEX": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117548_1359434_23012025053650.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117547_1359429_23012025053559.xml"
+        }
+      ],
+      "INDBANK": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117456_1356694_22012025112127.xml"
+        }
+      ],
+      "INDHOTEL": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117322_1349463_17012025044802.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117321_1349443_17012025044231.xml"
+        }
+      ],
+      "INDIACEM": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117475_1356932_22012025030212.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117474_1356923_22012025025020.xml"
+        }
+      ],
+      "INDIAMART": [
+        {
+          "audited": "Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117458_1356707_22012025112926.xml"
+        },
+        {
+          "audited": "Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117457_1356702_22012025112800.xml"
+        }
+      ],
+      "INDOCO": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117433_1355407_21012025044830.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117432_1355390_21012025044428.xml"
+        }
+      ],
+      "INDOSTAR": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117405_1353321_20012025060003.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117404_1353277_20012025055418.xml"
+        }
+      ],
+      "INFOMEDIA": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117201_1342994_11012025051153.xml"
+        }
+      ],
+      "INFY": [
+        {
+          "audited": "Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117294_1348219_16012025074210.xml"
+        },
+        {
+          "audited": "Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117292_1348213_16012025074012.xml"
+        }
+      ],
+      "IOB": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117397_1352867_20012025045251.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117396_1352803_20012025044612.xml"
+        }
+      ],
+      "IREDA": [
+        {
+          "audited": "Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117181_1341295_09012025093633.xml"
+        }
+      ],
+      "IRFC": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117384_1352202_20012025025904.xml"
+        }
+      ],
+      "ISEC": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117420_1353842_20012025073757.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117419_1353836_20012025073559.xml"
+        }
+      ],
+      "J&KBANK": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117417_1353734_20012025070448.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117415_1353723_20012025070333.xml"
+        }
+      ],
+      "JAGSNPHARM": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117545_1359307_23012025043349.xml"
+        }
+      ],
+      "JAYNECOIND": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117533_1359130_23012025022844.xml"
+        }
+      ],
+      "JIOFIN": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117340_1350263_17012025080115.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117339_1350260_17012025075945.xml"
+        }
+      ],
+      "JSFB": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117444_1355975_21012025062433.xml"
+        }
+      ],
+      "JUSTDIAL": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117198_1342768_11012025125045.xml"
+        }
+      ],
+      "KARURVYSYA": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117414_1353635_20012025064443.xml"
+        }
+      ],
+      "KEI": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117446_1356238_21012025070836.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117445_1356230_21012025070659.xml"
+        }
+      ],
+      "KESORAMIND": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117284_1347749_16012025052543.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117283_1347712_16012025051804.xml"
+        }
+      ],
+      "KFINTECH": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117561_1359627_23012025064838.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117560_1359622_23012025064703.xml"
+        }
+      ],
+      "KHAICHEM": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117309_1348816_17012025013138.xml"
+        }
+      ],
+      "KRISHANA": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117252_1346643_15012025071441.xml"
+        }
+      ],
+      "KRITIKA": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117499_1357326_22012025064019.xml"
+        }
+      ],
+      "KRYSTAL": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117385_1352210_20012025030054.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117383_1352193_20012025025638.xml"
+        }
+      ],
+      "KSOLVES": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117394_1352581_20012025040843.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117393_1352573_20012025040736.xml"
+        }
+      ],
+      "LANDSMILL": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117306_1348673_17012025123214.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117305_1348658_17012025122446.xml"
+        }
+      ],
+      "LEEL": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117172_1338610_07012025033519.xml"
+        }
+      ],
+      "LTF": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117424_1354035_20012025100925.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117423_1354033_20012025100732.xml"
+        }
+      ],
+      "LTM": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117282_1347670_16012025050617.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117280_1347659_16012025050443.xml"
+        }
+      ],
+      "LTTS": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117240_1346254_15012025050001.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117239_1346244_15012025045730.xml"
+        }
+      ],
+      "LXCHEM": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117552_1359473_23012025055044.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117550_1359459_23012025054713.xml"
+        }
+      ],
+      "MAHABANK": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117247_1346512_15012025061950.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117246_1346502_15012025061832.xml"
+        }
+      ],
+      "MAHEPC": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117254_1346668_15012025074759.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117253_1346663_15012025074415.xml"
+        }
+      ],
+      "MANKIND": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117596_1360019_24012025124230.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117595_1360011_24012025123949.xml"
+        }
+      ],
+      "MANORAMA": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117431_1355284_21012025042418.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117430_1355275_21012025042307.xml"
+        }
+      ],
+      "MASTEK": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117278_1347554_16012025043533.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117276_1347540_16012025043339.xml"
+        }
+      ],
+      "MBAPL": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117245_1346463_15012025060116.xml"
+        }
+      ],
+      "METROBRAND": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117301_1348286_16012025093100.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117300_1348282_16012025092711.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117299_1348281_16012025092711.xml"
+        }
+      ],
+      "MGEL": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117371_1351127_18012025061510.xml"
+        },
+        {
+          "audited": "Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117370_1351122_18012025061257.xml"
+        }
+      ],
+      "MITTAL": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117514_1358904_23012025111908.xml"
+        }
+      ],
+      "MPHASIS": [
+        {
+          "audited": "Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117598_1360049_24012025010704.xml"
+        },
+        {
+          "audited": "Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117597_1360044_24012025010454.xml"
+        }
+      ],
+      "MPSLTD": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117562_1359641_23012025065259.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117554_1359571_23012025062441.xml"
+        }
+      ],
+      "MROTEK": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117356_1350700_18012025040316.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117355_1350693_18012025035957.xml"
+        }
+      ],
+      "MRPL": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117382_1352118_20012025022741.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117381_1352112_20012025022455.xml"
+        }
+      ],
+      "NAM-INDIA": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117568_1359686_23012025072045.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117567_1359677_23012025071433.xml"
+        }
+      ],
+      "NATHBIOGEN": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117544_1359304_23012025043341.xml"
+        },
+        {
+          "audited": "Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117543_1359298_23012025043124.xml"
+        }
+      ],
+      "NDLVENTURE": [
+        {
+          "audited": "Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117571_1359720_23012025073935.xml"
+        }
+      ],
+      "NELCO": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117325_1349686_17012025052752.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117324_1349678_17012025052513.xml"
+        },
+        {
+          "audited": "Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117238_1346241_15012025045717.xml"
+        },
+        {
+          "audited": "Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117237_1346228_15012025045441.xml"
+        }
+      ],
+      "NEWGEN": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117399_1352919_20012025050013.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117398_1352901_20012025045828.xml"
+        }
+      ],
+      "NEXTMEDIA": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117337_1350214_17012025072251.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117336_1350205_17012025072108.xml"
+        }
+      ],
+      "NIITMTS": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117481_1357059_22012025042631.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117480_1357056_22012025042509.xml"
+        }
+      ],
+      "NUVOCO": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117496_1357291_22012025062223.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117495_1357285_22012025062058.xml"
+        }
+      ],
+      "OBEROIRLTY": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117441_1355510_21012025051037.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117440_1355496_21012025050557.xml"
+        }
+      ],
+      "OFSS": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117256_1346694_15012025083726.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117255_1346691_15012025083608.xml"
+        }
+      ],
+      "ONWARDTEC": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117428_1354721_21012025014331.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117427_1354714_21012025014201.xml"
+        }
+      ],
+      "ORIENTHOT": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117232_1346035_15012025035213.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117231_1346026_15012025035023.xml"
+        }
+      ],
+      "PANACHE": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117477_1356981_22012025033302.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117476_1356976_22012025033017.xml"
+        }
+      ],
+      "PAYTM": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117413_1353602_20012025063856.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117412_1353590_20012025063743.xml"
+        }
+      ],
+      "PCBL": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117197_1342621_10012025094609.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117196_1342614_10012025094056.xml"
+        }
+      ],
+      "PERSISTENT": [
+        {
+          "audited": "Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117509_1357479_22012025090923.xml"
+        },
+        {
+          "audited": "Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117508_1357475_22012025090715.xml"
+        }
+      ],
+      "PIDILITIND": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117518_1358926_23012025113009.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117516_1358916_23012025112708.xml"
+        }
+      ],
+      "PILITA": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117587_1359854_24012025101942.xml"
+        }
+      ],
+      "PLASTIBLEN": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117307_1348735_17012025125611.xml"
+        }
+      ],
+      "PNBHOUSING": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117471_1356840_22012025012404.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117470_1356838_22012025012026.xml"
+        }
+      ],
+      "POLYCAB": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117488_1357164_22012025051528.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117487_1357150_22012025051222.xml"
+        }
+      ],
+      "PONNIERODE": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117323_1349568_17012025050704.xml"
+        }
+      ],
+      "PSB": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117251_1346613_15012025065402.xml"
+        }
+      ],
+      "RADHIKAJWE": [
+        {
+          "audited": "Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117312_1348981_17012025025019.xml"
+        }
+      ],
+      "RAJRATAN": [
+        {
+          "audited": "Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117551_1359465_23012025054802.xml"
+        },
+        {
+          "audited": "Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117549_1359449_23012025054308.xml"
+        }
+      ],
+      "RALLIS": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117342_1350307_17012025084254.xml"
+        }
+      ],
+      "RBLBANK": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117354_1350687_18012025035755.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117353_1350672_18012025035601.xml"
+        }
+      ],
+      "RELIANCE": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117298_1348254_16012025082021.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117297_1348248_16012025081520.xml"
+        }
+      ],
+      "RIIL": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117244_1346347_15012025052332.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117243_1346335_15012025052018.xml"
+        }
+      ],
+      "ROSSARI": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117452_1356457_21012025083704.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117451_1356449_21012025083539.xml"
+        }
+      ],
+      "RPEL": [
+        {
+          "audited": "Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117426_1354546_21012025124424.xml"
+        },
+        {
+          "audited": "Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117425_1354538_21012025124259.xml"
+        }
+      ],
+      "RSSOFTWARE": [
+        {
+          "audited": "Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117469_1356830_22012025011321.xml"
+        },
+        {
+          "audited": "Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117468_1356821_22012025011018.xml"
+        }
+      ],
+      "RTNPOWER": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117492_1357221_22012025054726.xml"
+        },
+        {
+          "audited": "Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117491_1357218_22012025054608.xml"
+        }
+      ],
+      "SENORES": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117594_1360008_24012025123855.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117593_1360002_24012025123725.xml"
+        }
+      ],
+      "SERVOTECH": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117473_1356888_22012025022824.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117472_1356884_22012025022656.xml"
+        }
+      ],
+      "SESHAPAPER": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117378_1351352_19012025021313.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117343_1350339_17012025091143.xml"
+        }
+      ],
+      "SHAH": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117195_1342525_10012025072124.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117194_1342520_10012025071736.xml"
+        }
+      ],
+      "SHANTI": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117479_1357020_22012025040026.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117478_1357011_22012025035546.xml"
+        }
+      ],
+      "SHEKHAWATI": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117288_1347978_16012025062822.xml"
+        }
+      ],
+      "SHEMAROO": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117304_1348531_17012025113740.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117303_1348516_17012025113446.xml"
+        },
+        {
+          "audited": "Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117286_1347768_16012025052825.xml"
+        },
+        {
+          "audited": "Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117285_1347762_16012025052641.xml"
+        }
+      ],
+      "SHOPERSTOP": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117229_1345433_14012025073522.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117228_1345429_14012025073319.xml"
+        }
+      ],
+      "SHRENIK": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117206_1343474_13012025024913.xml"
+        }
+      ],
+      "SONACOMS": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117582_1359791_23012025083833.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117581_1359784_23012025083325.xml"
+        }
+      ],
+      "SOUTHBANK": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117437_1355455_21012025045832.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117436_1355446_21012025045629.xml"
+        }
+      ],
+      "SPANDANA": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117576_1359744_23012025074742.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117575_1359742_23012025074518.xml"
+        }
+      ],
+      "SPENCERS": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117293_1348216_16012025074104.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117291_1348207_16012025073917.xml"
+        }
+      ],
+      "SPLPETRO": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117341_1350281_17012025081452.xml"
+        }
+      ],
+      "SSWL": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117327_1349790_17012025055306.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117326_1349777_17012025055037.xml"
+        }
+      ],
+      "STEL": [
+        {
+          "audited": "Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117484_1357116_22012025045714.xml"
+        },
+        {
+          "audited": "Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117483_1357105_22012025045138.xml"
+        }
+      ],
+      "STLTECH": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117332_1349902_17012025061342.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117331_1349895_17012025061200.xml"
+        }
+      ],
+      "SUNTECK": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117422_1354001_20012025092449.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117421_1353997_20012025092212.xml"
+        }
+      ],
+      "SUPREMEIND": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117407_1353399_20012025061254.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117406_1353383_20012025061129.xml"
+        }
+      ],
+      "SWSOLAR": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117287_1347883_16012025055856.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117281_1347664_16012025050517.xml"
+        }
+      ],
+      "SYNGENE": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117558_1359606_23012025064042.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117556_1359598_23012025063910.xml"
+        }
+      ],
+      "TARIL": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117177_1339340_08012025021942.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117176_1339335_08012025021831.xml"
+        }
+      ],
+      "TATACOMM": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117498_1357324_22012025064007.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117497_1357317_22012025063635.xml"
+        }
+      ],
+      "TATAELXSI": [
+        {
+          "audited": "Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117179_1341237_09012025073229.xml"
+        }
+      ],
+      "TCS": [
+        {
+          "audited": "Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117182_1341298_09012025093940.xml"
+        },
+        {
+          "audited": "Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117180_1341293_09012025093547.xml"
+        }
+      ],
+      "TECHM": [
+        {
+          "audited": "Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117316_1349320_17012025041910.xml"
+        },
+        {
+          "audited": "Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117315_1349311_17012025041758.xml"
+        }
+      ],
+      "TIPSMUSIC": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117489_1357178_22012025051950.xml"
+        }
+      ],
+      "TPHQ": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117183_1341383_10012025110720.xml"
+        }
+      ],
+      "TTML": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117520_1358950_23012025114353.xml"
+        }
+      ],
+      "UCOBANK": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117448_1356300_21012025073001.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117447_1356281_21012025072316.xml"
+        }
+      ],
+      "UEL": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117537_1359149_23012025024426.xml"
+        }
+      ],
+      "UJJIVANSFB": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117578_1359754_23012025075648.xml"
+        }
+      ],
+      "ULTRACEMCO": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117564_1359649_23012025065930.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117563_1359645_23012025065602.xml"
+        }
+      ],
+      "UNITDSPR": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117584_1359802_23012025085225.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117583_1359799_23012025085002.xml"
+        }
+      ],
+      "V2RETAIL": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117589_1359871_24012025104204.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117588_1359868_24012025104009.xml"
+        }
+      ],
+      "VARDHACRLC": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117352_1350670_18012025035551.xml"
+        }
+      ],
+      "VIDHIING": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117395_1352610_20012025041323.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117392_1352568_20012025040725.xml"
+        }
+      ],
+      "VIJIFIN": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117272_1347327_16012025032509.xml"
+        }
+      ],
+      "VINYLINDIA": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117308_1348797_17012025012130.xml"
+        }
+      ],
+      "VTL": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117467_1356810_22012025125726.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117466_1356806_22012025125452.xml"
+        }
+      ],
+      "WAAREEINDO": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117542_1359284_23012025042348.xml"
+        }
+      ],
+      "WENDT": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117521_1358955_23012025114539.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117519_1358943_23012025114144.xml"
+        }
+      ],
+      "WIPRO": [
+        {
+          "audited": "Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117318_1349352_17012025042601.xml"
+        },
+        {
+          "audited": "Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117317_1349345_17012025042424.xml"
+        }
+      ],
+      "ZEEL": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117580_1359761_23012025080318.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117579_1359758_23012025080107.xml"
+        }
+      ],
+      "ZENSARTECH": [
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Non-Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117539_1359202_23012025032019.xml"
+        },
+        {
+          "audited": "Un-Audited",
+          "consolidated": "Consolidated",
+          "toDate": "31-Dec-2024",
+          "url": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117538_1359195_23012025031838.xml"
+        }
+      ]
+    },
+    "backfill_queue": {
+      "GABRIEL|STANDALONE|2025|Q2": {
+        "attempts": 0,
+        "basis": "STANDALONE",
+        "fy_start": 2025,
+        "quarter": 2,
+        "symbol": "GABRIEL"
+      },
+      "GUJAPOLLO|CONSOLIDATED|2025|Q2": {
+        "attempts": 0,
+        "basis": "CONSOLIDATED",
+        "fy_start": 2025,
+        "quarter": 2,
+        "symbol": "GUJAPOLLO"
+      },
+      "GUJAPOLLO|STANDALONE|2025|Q2": {
+        "attempts": 0,
+        "basis": "STANDALONE",
+        "fy_start": 2025,
+        "quarter": 2,
+        "symbol": "GUJAPOLLO"
+      },
+      "HALDER|CONSOLIDATED|2025|Q2": {
+        "attempts": 0,
+        "basis": "CONSOLIDATED",
+        "fy_start": 2025,
+        "quarter": 2,
+        "symbol": "HALDER"
+      },
+      "HALDER|STANDALONE|2025|Q2": {
+        "attempts": 0,
+        "basis": "STANDALONE",
+        "fy_start": 2025,
+        "quarter": 2,
+        "symbol": "HALDER"
+      },
+      "IL&FSENGG|CONSOLIDATED|2025|Q2": {
+        "attempts": 0,
+        "basis": "CONSOLIDATED",
+        "fy_start": 2025,
+        "quarter": 2,
+        "symbol": "IL&FSENGG"
+      },
+      "IL&FSENGG|STANDALONE|2025|Q2": {
+        "attempts": 0,
+        "basis": "STANDALONE",
+        "fy_start": 2025,
+        "quarter": 2,
+        "symbol": "IL&FSENGG"
+      },
+      "JBFIND|STANDALONE|2025|Q2": {
+        "attempts": 0,
+        "basis": "STANDALONE",
+        "fy_start": 2025,
+        "quarter": 2,
+        "symbol": "JBFIND"
+      },
+      "SSWL|CONSOLIDATED|2025|Q2": {
+        "attempts": 0,
+        "basis": "CONSOLIDATED",
+        "fy_start": 2025,
+        "quarter": 2,
+        "symbol": "SSWL"
+      },
+      "SSWL|STANDALONE|2025|Q2": {
+        "attempts": 0,
+        "basis": "STANDALONE",
+        "fy_start": 2025,
+        "quarter": 2,
+        "symbol": "SSWL"
+      },
+      "SUPERSPIN|STANDALONE|2025|Q2": {
+        "attempts": 0,
+        "basis": "STANDALONE",
+        "fy_start": 2025,
+        "quarter": 2,
+        "symbol": "SUPERSPIN"
+      },
+      "VENKEYS|STANDALONE|2025|Q2": {
+        "attempts": 0,
+        "basis": "STANDALONE",
+        "fy_start": 2025,
+        "quarter": 2,
+        "symbol": "VENKEYS"
+      }
+    },
     "bse_known_ids": [],
-    "fy_revenue": {},
-    "mcap_cache": {},
+    "fy_revenue": {
+      "LTTS": {
+        "audit": null,
+        "fy": null,
+        "paise": null,
+        "reason": "NO_AUDITED_FY_FILING",
+        "t": 1797358822.5304017
+      },
+      "MGEL": {
+        "audit": null,
+        "fy": null,
+        "paise": null,
+        "reason": "NO_AUDITED_FY_FILING",
+        "t": 1797358820.2775812
+      },
+      "SICALLOG": {
+        "audit": null,
+        "fy": null,
+        "paise": null,
+        "reason": "NO_AUDITED_FY_FILING",
+        "t": 1797358821.7245688
+      }
+    },
+    "mcap_cache": {
+      "GABRIEL": {
+        "paise": 28152984371200,
+        "t": 1797358819.2850103
+      },
+      "GUJAPOLLO": {
+        "paise": 394741964800,
+        "t": 1797358816.6935134
+      },
+      "HALDER": {
+        "paise": 461827942400,
+        "t": 1797358819.918045
+      },
+      "HOACFOODS": {
+        "paise": 63587737600,
+        "t": 1797358811.8406684
+      },
+      "ICELCO": {
+        "paise": null,
+        "t": 1797358812.064669
+      },
+      "IL&FSENGG": {
+        "paise": 446991769600,
+        "t": 1797358819.4880764
+      },
+      "JBFIND": {
+        "paise": null,
+        "t": 1797358814.2298758
+      },
+      "LAMOSAIC": {
+        "paise": null,
+        "t": 1797358808.7905488
+      },
+      "LTTS": {
+        "paise": 47492123852800,
+        "t": 1797358822.3592854
+      },
+      "MASON": {
+        "paise": 367359283200,
+        "t": 1797358819.112029
+      },
+      "MGEL": {
+        "paise": 664054476800,
+        "t": 1797358820.1076403
+      },
+      "SICALLOG": {
+        "paise": 621364582400,
+        "t": 1797358821.5386066
+      },
+      "SSWL": {
+        "paise": 7151630745600,
+        "t": 1797358816.483703
+      },
+      "SUPERSPIN": {
+        "paise": 33559644800,
+        "t": 1797358811.685629
+      },
+      "UTKAL": {
+        "paise": null,
+        "t": 1797358816.8970206
+      },
+      "VENKEYS": {
+        "paise": 1957716992000,
+        "t": 1797358819.6779022
+      }
+    },
     "nse_known_ids": [
-      "RFIN:INTEGRATED_FILING_NONINDAS_1764828_11122026014216_WEB.xml",
+      "RANN:BONDADA_15122026121647_BSE_NSE_Disclosure_15-12-2026_Signed.pdf",
+      "RANN:CSSL_15122026201624_Press_Release.pdf",
+      "RANN:CUPID_11122026193031_Disclosure_under_Reg_30_Letter_of_Intent_WB.pdf",
+      "RANN:DRONEDESTINATION_15122026154836_APSSLRSurveyWorkOrder.pdf",
+      "RANN:DYNAMIC_15122026155452_Intimation_under_Regulation_30_of_SEBI_LODR_PCMM_Office.pdf",
+      "RANN:ENVIPO_11122026121149_Order_11_12_2026.pdf",
+      "RANN:MGEL_15122026191326_MGEL-Execution_of_Letter_of_Intent_for_Healthy_roots_Signed.pdf",
+      "RANN:REG30_PARA_B_14235_WebXMLFile_20261215_133003366.xml",
+      "RANN:REG30_PARA_B_19963_WebXMLFile_20261215_155803392.xml",
+      "RANN:REG30_PARA_B_22007_WebXMLFile_20261215_170528045.xml",
+      "RANN:REG30_PARA_B_27078_WebXMLFile_20261211_194837842.xml",
+      "RANN:REG30_PARA_B_29267_WebXMLFile_20261215_121427622.xml",
+      "RANN:SICALLOG_15122026154148_SUBMISSION.pdf",
       "RANN:SPCL_11122026134659_Press_Release_.pdf",
+      "RFIN:INTEGRATED_FILING_INDAS_1764644_10122026050536_WEB.xml",
+      "RFIN:INTEGRATED_FILING_INDAS_1764647_10122026050835_WEB.xml",
+      "RFIN:INTEGRATED_FILING_INDAS_1764705_10122026065530_WEB.xml",
+      "RFIN:INTEGRATED_FILING_INDAS_1764772_11122026112846_WEB.xml",
+      "RFIN:INTEGRATED_FILING_INDAS_1764879_11122026032223_WEB.xml",
       "RFIN:INTEGRATED_FILING_INDAS_1764895_11122026034131_WEB.xml",
+      "RFIN:INTEGRATED_FILING_INDAS_1764896_11122026034209_WEB.xml",
+      "RFIN:INTEGRATED_FILING_INDAS_1764925_11122026042620_WEB.xml",
+      "RFIN:INTEGRATED_FILING_INDAS_1764935_11122026043314_WEB.xml",
+      "RFIN:INTEGRATED_FILING_INDAS_1764960_11122026051518_WEB.xml",
+      "RFIN:INTEGRATED_FILING_INDAS_1765167_13122026084044_WEB.xml",
+      "RFIN:INTEGRATED_FILING_INDAS_1765168_13122026084133_WEB.xml",
+      "RFIN:INTEGRATED_FILING_INDAS_1765209_14122026010703_WEB.xml",
+      "RFIN:INTEGRATED_FILING_INDAS_1765244_14122026031048_WEB.xml",
+      "RFIN:INTEGRATED_FILING_INDAS_1765246_14122026031156_WEB.xml",
+      "RFIN:INTEGRATED_FILING_INDAS_1765300_14122026051836_WEB.xml",
+      "RFIN:INTEGRATED_FILING_INDAS_1765424_14122026104034_WEB.xml",
+      "RFIN:INTEGRATED_FILING_INDAS_1765425_14122026104303_WEB.xml",
+      "RFIN:INTEGRATED_FILING_INDAS_1765441_15122026110952_WEB.xml",
+      "RFIN:INTEGRATED_FILING_INDAS_1765442_15122026111048_WEB.xml",
+      "RFIN:INTEGRATED_FILING_INDAS_1765469_15122026123512_WEB.xml",
+      "RFIN:INTEGRATED_FILING_INDAS_1765471_15122026123526_WEB.xml",
+      "RFIN:INTEGRATED_FILING_INDAS_1765514_15122026023458_WEB.xml",
+      "RFIN:INTEGRATED_FILING_INDAS_1765661_15122026062854_WEB.xml",
+      "RFIN:INTEGRATED_FILING_NONINDAS_1764658_10122026053310_WEB.xml",
+      "RFIN:INTEGRATED_FILING_NONINDAS_1764810_11122026124641_WEB.xml",
+      "RFIN:INTEGRATED_FILING_NONINDAS_1764811_11122026124858_WEB.xml",
+      "RFIN:INTEGRATED_FILING_NONINDAS_1764814_11122026125250_WEB.xml",
+      "RFIN:INTEGRATED_FILING_NONINDAS_1764827_11122026013823_WEB.xml",
+      "RFIN:INTEGRATED_FILING_NONINDAS_1764828_11122026014216_WEB.xml",
       "RFIN:INTEGRATED_FILING_NONINDAS_1764829_11122026014252_WEB.xml",
       "RFIN:INTEGRATED_FILING_NONINDAS_1764830_11122026014340_WEB.xml",
-      "RFIN:INTEGRATED_FILING_NONINDAS_1764814_11122026125250_WEB.xml",
-      "RFIN:INTEGRATED_FILING_INDAS_1764960_11122026051518_WEB.xml",
-      "RFIN:INTEGRATED_FILING_NONINDAS_1765077_11122026111012_WEB.xml",
-      "RFIN:INTEGRATED_FILING_INDAS_1764644_10122026050536_WEB.xml",
-      "RFIN:INTEGRATED_FILING_NONINDAS_1764810_11122026124641_WEB.xml",
-      "RFIN:INTEGRATED_FILING_INDAS_1764705_10122026065530_WEB.xml",
-      "RFIN:INTEGRATED_FILING_INDAS_1764647_10122026050835_WEB.xml",
-      "RANN:ENVIPO_11122026121149_Order_11_12_2026.pdf",
       "RFIN:INTEGRATED_FILING_NONINDAS_1764847_11122026024158_WEB.xml",
-      "RFIN:INTEGRATED_FILING_INDAS_1764896_11122026034209_WEB.xml",
-      "RFIN:INTEGRATED_FILING_NONINDAS_1764827_11122026013823_WEB.xml",
-      "RFIN:INTEGRATED_FILING_INDAS_1764925_11122026042620_WEB.xml",
-      "RFIN:INTEGRATED_FILING_INDAS_1764879_11122026032223_WEB.xml",
-      "RANN:CUPID_11122026193031_Disclosure_under_Reg_30_Letter_of_Intent_WB.pdf",
-      "RFIN:INTEGRATED_FILING_INDAS_1764935_11122026043314_WEB.xml",
-      "RFIN:INTEGRATED_FILING_NONINDAS_1764658_10122026053310_WEB.xml",
-      "RFIN:INTEGRATED_FILING_NONINDAS_1764811_11122026124858_WEB.xml",
-      "RANN:REG30_PARA_B_27078_WebXMLFile_20261211_194837842.xml",
-      "RFIN:INTEGRATED_FILING_INDAS_1764772_11122026112846_WEB.xml"
+      "RFIN:INTEGRATED_FILING_NONINDAS_1765077_11122026111012_WEB.xml",
+      "RFIN:INTEGRATED_FILING_NONINDAS_1765439_15122026104852_WEB.xml",
+      "RFIN:INTEGRATED_FILING_NONINDAS_1765563_15122026041519_WEB.xml",
+      "RFIN:INTEGRATED_FILING_NONINDAS_1765597_15122026051730_WEB.xml",
+      "RFIN:INTEGRATED_FILING_NONINDAS_1765599_15122026051819_WEB.xml",
+      "RFIN:INTEGRATED_FILING_NONINDAS_1765685_15122026071540_WEB.xml"
     ],
     "nse_symbol_map": {
       "20 microns limited": "20MICRONS",
@@ -2205,8 +4979,682 @@
       "zydus lifesciences limited": "ZYDUSLIFE",
       "zydus wellness limited": "ZYDUSWELL"
     },
-    "pead_archive": {},
-    "pead_figures": {},
+    "pead_archive": {
+      "20MICRONS|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117527_1359067_23012025011312.xml",
+      "20MICRONS|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117526_1359063_23012025011146.xml",
+      "360ONE|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117830_1362830_28012025022703.xml",
+      "360ONE|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117829_1362824_28012025022512.xml",
+      "3PLAND|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117351_1350666_18012025035500.xml",
+      "3PLAND|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117349_1350631_18012025034855.xml",
+      "5PAISA|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117334_1349980_17012025062827.xml",
+      "5PAISA|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117333_1349962_17012025062614.xml",
+      "AAKASH|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117625_1360406_24012025044811.xml",
+      "AAKASH|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117621_1360386_24012025044059.xml",
+      "ABREL|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117439_1355490_21012025050527.xml",
+      "ABREL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117438_1355467_21012025050126.xml",
+      "ABSLAMC|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117821_1362714_28012025124252.xml",
+      "ABSLAMC|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117822_1362719_28012025124545.xml",
+      "ACCELYA|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117502_1357366_22012025070902.xml",
+      "ACCELYA|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117501_1357360_22012025070624.xml",
+      "ACL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117607_1360187_24012025030609.xml",
+      "ADANIGREEN|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117577_1359751_23012025075549.xml",
+      "ADANIGREEN|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117569_1359714_23012025073724.xml",
+      "ADOR|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117685_1360920_24012025080913.xml",
+      "ADOR|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117683_1360910_24012025080528.xml",
+      "ADROITINFO|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117504_1357401_22012025073213.xml",
+      "ADROITINFO|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117503_1357398_22012025073037.xml",
+      "AEROFLEX|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117250_1346570_15012025064118.xml",
+      "AEROFLEX|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117249_1346553_15012025063709.xml",
+      "AETHER|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117320_1349413_17012025043753.xml",
+      "AETHER|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117319_1349406_17012025043638.xml",
+      "AGASTYAEN|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117273_1347465_16012025040952.xml",
+      "AGI|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117411_1353573_20012025063546.xml",
+      "AGI|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117410_1353552_20012025063336.xml",
+      "AGRITECH|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117631_1360468_24012025051054.xml",
+      "AIIL|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117258_1346738_15012025100337.xml",
+      "AIIL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117257_1346734_15012025095856.xml",
+      "AKG|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117513_1358890_23012025110037.xml",
+      "AKG|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117512_1358887_23012025105851.xml",
+      "ALIVUS|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117546_1359370_23012025051508.xml",
+      "ALKYLAMINE|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117691_1361009_24012025104236.xml",
+      "ALLDIGI|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117541_1359276_23012025041210.xml",
+      "ALLDIGI|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117540_1359271_23012025041022.xml",
+      "ALOKINDS|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117263_1347136_16012025022152.xml",
+      "ALOKINDS|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117262_1347122_16012025021538.xml",
+      "AMBER|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117592_1359980_24012025121327.xml",
+      "AMBER|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117591_1359976_24012025121028.xml",
+      "ANANDRATHI|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117219_1344926_14012025033644.xml",
+      "ANANDRATHI|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117218_1344884_14012025031746.xml",
+      "ANGELONE|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117213_1344410_13012025085025.xml",
+      "ANGELONE|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117212_1344408_13012025084656.xml",
+      "APCOTEXIND|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117862_1363176_28012025045357.xml",
+      "APLAPOLLO|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117391_1352483_20012025035239.xml",
+      "APLAPOLLO|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117389_1352462_20012025035044.xml",
+      "APOLLOPIPE|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117809_1362552_28012025104249.xml",
+      "APOLLOPIPE|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117808_1362549_28012025104133.xml",
+      "APTECHT|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117731_1361350_25012025044438.xml",
+      "APTECHT|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117730_1361343_25012025044228.xml",
+      "ARKADE|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117682_1360900_24012025075904.xml",
+      "ARKADE|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117680_1360892_24012025075745.xml",
+      "ASALCBR|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117717_1361247_25012025031432.xml",
+      "ASALCBR|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117705_1361166_25012025015135.xml",
+      "ASAL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117745_1361451_25012025055047.xml",
+      "ASTEC|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117792_1362411_27012025075939.xml",
+      "ASTEC|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117790_1362401_27012025075805.xml",
+      "ATGL|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117797_1362433_27012025084716.xml",
+      "ATGL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117796_1362430_27012025084605.xml",
+      "ATLASCYCLE|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117311_1348895_17012025021714.xml",
+      "ATUL|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117707_1361174_25012025020145.xml",
+      "ATUL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117706_1361171_25012025015814.xml",
+      "AUBANK|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117651_1360692_24012025062951.xml",
+      "AURIONPRO|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117854_1363120_28012025043656.xml",
+      "AURIONPRO|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117846_1363046_28012025041318.xml",
+      "AURUM|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117461_1356758_22012025121714.xml",
+      "AURUM|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117462_1356762_22012025122228.xml",
+      "AVANTEL|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117359_1350848_18012025044104.xml",
+      "AVANTEL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117358_1350815_18012025043218.xml",
+      "AWL|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117773_1362110_27012025053120.xml",
+      "AWL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117772_1362105_27012025053016.xml",
+      "AXISBANK|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117296_1348238_16012025080654.xml",
+      "AXISBANK|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117295_1348235_16012025080546.xml",
+      "BAJAJHFL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117798_1362436_27012025085856.xml",
+      "BAJAJNIV|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117248_1346526_15012025062237.xml",
+      "BALKRISIND|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117747_1361495_25012025063833.xml",
+      "BALKRISIND|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117746_1361490_25012025063516.xml",
+      "BANKINDIA|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117686_1360937_24012025082434.xml",
+      "BANKINDIA|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117681_1360895_24012025075803.xml",
+      "BEPL|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117275_1347495_16012025041937.xml",
+      "BEPL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117274_1347490_16012025041746.xml",
+      "BHARATGEAR|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117602_1360147_24012025024311.xml",
+      "BIRLAMONEY|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117687_1360940_24012025082547.xml",
+      "BLAL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117590_1359919_24012025112118.xml",
+      "BLBLIMITED|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117482_1357094_22012025044428.xml",
+      "BLUECOAST|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117350_1350655_18012025035259.xml",
+      "BLUECOAST|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117347_1350597_18012025034502.xml",
+      "BPCL|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117517_1358921_23012025112749.xml",
+      "BPCL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117515_1358911_23012025112550.xml",
+      "BSHSL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117750_1361542_26012025125447.xml",
+      "CANBK|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117767_1362030_27012025045146.xml",
+      "CANBK|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117766_1362002_27012025043944.xml",
+      "CANFINHOME|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117373_1351225_18012025074030.xml",
+      "CDSL|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117709_1361197_25012025022220.xml",
+      "CDSL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117708_1361193_25012025022048.xml",
+      "CEATLTD|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117267_1347251_16012025030302.xml",
+      "CEATLTD|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117266_1347243_16012025030149.xml",
+      "CENTRALBK|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117418_1353740_20012025070541.xml",
+      "CENTRALBK|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117416_1353729_20012025070422.xml",
+      "CENTRUM|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117656_1360720_24012025063728.xml",
+      "CENTRUM|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117654_1360708_24012025063122.xml",
+      "CESC|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117205_1343102_11012025094756.xml",
+      "CESC|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117204_1343097_11012025094442.xml",
+      "CGCL|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117675_1360868_24012025074207.xml",
+      "CGCL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117646_1360605_24012025060117.xml",
+      "CHEMBOND|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117635_1360504_24012025052141.xml",
+      "CHEMBOND|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117636_1360510_24012025052324.xml",
+      "CHENNPETRO|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117369_1351099_18012025055955.xml",
+      "CHENNPETRO|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117368_1351091_18012025055658.xml",
+      "CIGNITITEC|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117510_1357492_22012025092230.xml",
+      "CIGNITITEC|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117511_1357495_22012025092606.xml",
+      "COALINDIA|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117764_1361971_27012025042033.xml",
+      "COALINDIA|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117763_1361966_27012025041826.xml",
+      "COFORGE|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117559_1359616_23012025064350.xml",
+      "COFORGE|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117557_1359604_23012025064031.xml",
+      "COLPAL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117848_1363067_28012025041806.xml",
+      "CREDITACC|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117661_1360758_24012025064939.xml",
+      "CREDITACC|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117659_1360750_24012025064751.xml",
+      "CYBERTECH|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117733_1361361_25012025045839.xml",
+      "CYBERTECH|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117734_1361364_25012025050024.xml",
+      "CYIENTDLM|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117464_1356771_22012025122751.xml",
+      "CYIENTDLM|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117463_1356766_22012025122453.xml",
+      "CYIENT|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117572_1359724_23012025074029.xml",
+      "CYIENT|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117574_1359735_23012025074234.xml",
+      "DALBHARAT|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117443_1355638_21012025054036.xml",
+      "DALBHARAT|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117442_1355625_21012025053900.xml",
+      "DAMCAPITAL|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117670_1360828_24012025072741.xml",
+      "DAMCAPITAL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117669_1360819_24012025071722.xml",
+      "DAVANGERE|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117357_1350780_18012025042455.xml",
+      "DBCORP|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117265_1347167_16012025022843.xml",
+      "DBCORP|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117264_1347155_16012025022608.xml",
+      "DBSTOCKBRO|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117234_1346157_15012025043636.xml",
+      "DBSTOCKBRO|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117233_1346154_15012025043400.xml",
+      "DCBBANK|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117634_1360493_24012025051839.xml",
+      "DCMSHRIRAM|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117377_1351325_19012025123241.xml",
+      "DCMSHRIRAM|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117376_1351317_19012025120430.xml",
+      "DELTACORP|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117223_1345220_14012025054439.xml",
+      "DELTACORP|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117222_1345215_14012025054228.xml",
+      "DEN|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117209_1344327_13012025073007.xml",
+      "DEN|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117208_1344317_13012025072616.xml",
+      "DGCONTENT|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117279_1347567_16012025043712.xml",
+      "DGCONTENT|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117277_1347549_16012025043502.xml",
+      "DIAMONDYD|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117795_1362427_27012025083655.xml",
+      "DIXON|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117401_1353114_20012025053427.xml",
+      "DIXON|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117400_1353088_20012025053124.xml",
+      "DLF|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117679_1360883_24012025074912.xml",
+      "DLF|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117678_1360879_24012025074739.xml",
+      "DMART|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117203_1343091_11012025091534.xml",
+      "DMART|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117202_1343088_11012025091348.xml",
+      "DRREDDY|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117600_1360097_24012025015557.xml",
+      "DRREDDY|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117601_1360103_24012025015837.xml",
+      "DWARKESH|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117759_1361828_27012025024035.xml",
+      "E2E|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117536_1359142_23012025023412.xml",
+      "EIMCOELECO|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117455_1356630_22012025092740.xml",
+      "ELECON|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117486_1357132_22012025050223.xml",
+      "ELECON|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117485_1357127_22012025045926.xml",
+      "EMAMILTD|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117780_1362254_27012025061633.xml",
+      "EMAMILTD|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117781_1362295_27012025063410.xml",
+      "EMBDL|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117193_1342453_10012025064807.xml",
+      "EMBDL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117192_1342440_10012025064547.xml",
+      "EMSLIMITED|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117711_1361209_25012025023437.xml",
+      "EMSLIMITED|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117710_1361206_25012025023317.xml",
+      "EPIGRAL|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117756_1361796_27012025020935.xml",
+      "EPIGRAL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117755_1361792_27012025020724.xml",
+      "ETERNAL|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117408_1353522_20012025062858.xml",
+      "ETERNAL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117409_1353529_20012025062946.xml",
+      "FEDERALBNK|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117824_1362732_28012025125103.xml",
+      "FEDERALBNK|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117823_1362724_28012025124901.xml",
+      "FEDFINA|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117620_1360361_24012025042937.xml",
+      "GAEL|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117719_1361268_25012025032845.xml",
+      "GAEL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117718_1361260_25012025032644.xml",
+      "GANESHHOU|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117361_1350889_18012025045142.xml",
+      "GANESHHOU|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117360_1350877_18012025044954.xml",
+      "GANGOTRI|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117760_1361927_27012025040209.xml",
+      "GESHIP|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117861_1363172_28012025045328.xml",
+      "GESHIP|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117863_1363180_28012025045454.xml",
+      "GLOBAL|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117832_1362839_28012025023049.xml",
+      "GLOBAL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117831_1362833_28012025022934.xml",
+      "GMBREW|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117175_1339068_08012025103842.xml",
+      "GNA|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117187_1342141_10012025050254.xml",
+      "GNA|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117186_1342116_10012025045441.xml",
+      "GOCOLORS|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117704_1361162_25012025014251.xml",
+      "GODREJCP|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117652_1360697_24012025062958.xml",
+      "GODREJCP|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117650_1360677_24012025062646.xml",
+      "GRANULES|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117604_1360155_24012025024650.xml",
+      "GRANULES|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117603_1360150_24012025024520.xml",
+      "GRAVITA|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117523_1358961_23012025114746.xml",
+      "GRAVITA|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117522_1358958_23012025114558.xml",
+      "GREAVESCOT|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117555_1359584_23012025063033.xml",
+      "GREAVESCOT|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117553_1359562_23012025062126.xml",
+      "GREENPOWER|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117657_1360728_24012025064455.xml",
+      "GREENPOWER|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117662_1360763_24012025065101.xml",
+      "GRPLTD|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117643_1360561_24012025054508.xml",
+      "GRPLTD|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117642_1360551_24012025054357.xml",
+      "GTPL|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117189_1342229_10012025052605.xml",
+      "GTPL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117188_1342221_10012025052319.xml",
+      "GULFPETRO|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117367_1351056_18012025054643.xml",
+      "HATHWAY|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117227_1345367_14012025065140.xml",
+      "HATHWAY|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117226_1345358_14012025064941.xml",
+      "HATSUN|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117310_1348849_17012025014711.xml",
+      "HAVELLS|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117302_1348327_17012025091331.xml",
+      "HAVELLS|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117289_1348050_16012025065426.xml",
+      "HCLTECH|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117225_1345251_14012025055334.xml",
+      "HCLTECH|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117224_1345238_14012025054901.xml",
+      "HDFCAMC|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117221_1344944_14012025034330.xml",
+      "HDFCAMC|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117220_1344935_14012025033931.xml",
+      "HDFCBANK|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117525_1359016_23012025122721.xml",
+      "HDFCBANK|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117524_1359008_23012025122553.xml",
+      "HERITGFOOD|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117494_1357272_22012025061125.xml",
+      "HERITGFOOD|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117493_1357269_22012025060946.xml",
+      "HINDPETRO|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117573_1359728_23012025074043.xml",
+      "HINDPETRO|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117570_1359717_23012025073821.xml",
+      "HINDUNILVR|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117507_1357438_22012025081234.xml",
+      "HINDUNILVR|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117506_1357422_22012025080113.xml",
+      "HSCL|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117215_1344634_14012025121107.xml",
+      "HSCL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117214_1344609_14012025115832.xml",
+      "HUDCO|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117535_1359140_23012025023327.xml",
+      "HUDCO|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117534_1359135_23012025023203.xml",
+      "HYUNDAI|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117866_1363247_28012025051057.xml",
+      "HYUNDAI|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117865_1363240_28012025050954.xml",
+      "IBULLSLTD|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117191_1342365_10012025061444.xml",
+      "IBULLSLTD|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117190_1342357_10012025061332.xml",
+      "ICICIBANK|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117722_1361289_25012025034505.xml",
+      "ICICIBANK|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117723_1361304_25012025041735.xml",
+      "IDBI|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117403_1353149_20012025054006.xml",
+      "IDBI|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117402_1353146_20012025053919.xml",
+      "IDFCFIRSTB|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117732_1361348_25012025044437.xml",
+      "IDFCFIRSTB|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117729_1361339_25012025044134.xml",
+      "IEL|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117260_1346827_16012025110529.xml",
+      "IEL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117259_1346820_16012025110147.xml",
+      "IEX|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117548_1359434_23012025053650.xml",
+      "IEX|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117547_1359429_23012025053559.xml",
+      "IGL|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117826_1362742_28012025125500.xml",
+      "IGL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117825_1362737_28012025125255.xml",
+      "IMPAL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117838_1362989_28012025035612.xml",
+      "INDBANK|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117456_1356694_22012025112127.xml",
+      "INDHOTEL|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117322_1349463_17012025044802.xml",
+      "INDHOTEL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117321_1349443_17012025044231.xml",
+      "INDIACEM|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117475_1356932_22012025030212.xml",
+      "INDIACEM|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117474_1356923_22012025025020.xml",
+      "INDIAMART|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117458_1356707_22012025112926.xml",
+      "INDIAMART|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117457_1356702_22012025112800.xml",
+      "INDIGO|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117624_1360398_24012025044252.xml",
+      "INDIGO|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117622_1360385_24012025044059.xml",
+      "INDOCO|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117433_1355407_21012025044830.xml",
+      "INDOCO|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117432_1355390_21012025044428.xml",
+      "INDOSTAR|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117405_1353321_20012025060003.xml",
+      "INDOSTAR|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117404_1353277_20012025055418.xml",
+      "INDOTHAI|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117740_1361396_25012025051123.xml",
+      "INDOTHAI|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117739_1361388_25012025050901.xml",
+      "INDUSTOWER|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117612_1360247_24012025033642.xml",
+      "INDUSTOWER|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117610_1360228_24012025033041.xml",
+      "INFOMEDIA|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117201_1342994_11012025051153.xml",
+      "INFY|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117292_1348213_16012025074012.xml",
+      "INFY|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117294_1348219_16012025074210.xml",
+      "INTELLECT|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117640_1360540_24012025053553.xml",
+      "INTELLECT|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117637_1360517_24012025052847.xml",
+      "IOB|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117397_1352867_20012025045251.xml",
+      "IOB|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117396_1352803_20012025044612.xml",
+      "IOC|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117771_1362072_27012025051403.xml",
+      "IOC|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117770_1362066_27012025051232.xml",
+      "IONEXCHANG|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117613_1360256_24012025033844.xml",
+      "IONEXCHANG|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117611_1360242_24012025033545.xml",
+      "IREDA|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117181_1341295_09012025093633.xml",
+      "IRFC|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117384_1352202_20012025025904.xml",
+      "ISEC|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117420_1353842_20012025073757.xml",
+      "ISEC|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117419_1353836_20012025073559.xml",
+      "J&KBANK|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117417_1353734_20012025070448.xml",
+      "J&KBANK|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117415_1353723_20012025070333.xml",
+      "JAGSNPHARM|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117545_1359307_23012025043349.xml",
+      "JAYNECOIND|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117533_1359130_23012025022844.xml",
+      "JINDALSAW|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117615_1360269_24012025034725.xml",
+      "JINDALSAW|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117614_1360263_24012025034456.xml",
+      "JINDRILL|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117828_1362755_28012025010140.xml",
+      "JINDRILL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117827_1362752_28012025010025.xml",
+      "JIOFIN|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117340_1350263_17012025080115.xml",
+      "JIOFIN|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117339_1350260_17012025075945.xml",
+      "JKCEMENT|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117726_1361316_25012025042309.xml",
+      "JKCEMENT|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117725_1361311_25012025042039.xml",
+      "JSFB|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117444_1355975_21012025062433.xml",
+      "JSWSTEEL|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117667_1360809_24012025071342.xml",
+      "JSWSTEEL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117666_1360803_24012025071158.xml",
+      "JTLIND|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117852_1363085_28012025042412.xml",
+      "JTLIND|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117851_1363082_28012025042228.xml",
+      "JUSTDIAL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117198_1342768_11012025125045.xml",
+      "KARURVYSYA|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117414_1353635_20012025064443.xml",
+      "KEI|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117446_1356238_21012025070836.xml",
+      "KEI|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117445_1356230_21012025070659.xml",
+      "KESORAMIND|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117284_1347749_16012025052543.xml",
+      "KESORAMIND|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117283_1347712_16012025051804.xml",
+      "KFINTECH|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117561_1359627_23012025064838.xml",
+      "KFINTECH|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117560_1359622_23012025064703.xml",
+      "KHAICHEM|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117309_1348816_17012025013138.xml",
+      "KOTAKBANK|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117372_1351221_18012025073616.xml",
+      "KRISHANA|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117252_1346643_15012025071441.xml",
+      "KRITIKA|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117499_1357326_22012025064019.xml",
+      "KRN|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117834_1362854_28012025023614.xml",
+      "KRN|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117833_1362842_28012025023157.xml",
+      "KRYSTAL|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117383_1352193_20012025025638.xml",
+      "KRYSTAL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117385_1352210_20012025030054.xml",
+      "KSOLVES|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117394_1352581_20012025040843.xml",
+      "KSOLVES|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117393_1352573_20012025040736.xml",
+      "LANDSMILL|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117306_1348673_17012025123214.xml",
+      "LANDSMILL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117305_1348658_17012025122446.xml",
+      "LAURUSLABS|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117690_1360957_24012025084417.xml",
+      "LAURUSLABS|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117688_1360946_24012025083606.xml",
+      "LEEL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117172_1338610_07012025033519.xml",
+      "LMW|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117655_1360715_24012025063331.xml",
+      "LMW|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117653_1360698_24012025063000.xml",
+      "LTFOODS|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117807_1362541_28012025103350.xml",
+      "LTFOODS|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117806_1362537_28012025103122.xml",
+      "LTF|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117423_1354033_20012025100732.xml",
+      "LTF|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117424_1354035_20012025100925.xml",
+      "LTM|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117282_1347670_16012025050617.xml",
+      "LTM|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117280_1347659_16012025050443.xml",
+      "LTTS|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117240_1346254_15012025050001.xml",
+      "LTTS|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117239_1346244_15012025045730.xml",
+      "LXCHEM|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117552_1359473_23012025055044.xml",
+      "LXCHEM|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117550_1359459_23012025054713.xml",
+      "MAHABANK|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117247_1346512_15012025061950.xml",
+      "MAHABANK|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117246_1346502_15012025061832.xml",
+      "MAHEPC|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117254_1346668_15012025074759.xml",
+      "MAHEPC|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117253_1346663_15012025074415.xml",
+      "MAHLOG|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117801_1362458_27012025093726.xml",
+      "MAHLOG|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117800_1362454_27012025093514.xml",
+      "MAHSEAMLES|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117811_1362562_28012025105545.xml",
+      "MAHSEAMLES|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117810_1362559_28012025105357.xml",
+      "MANBA|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117789_1362393_27012025074948.xml",
+      "MANKIND|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117596_1360019_24012025124230.xml",
+      "MANKIND|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117595_1360011_24012025123949.xml",
+      "MANORAMA|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117431_1355284_21012025042418.xml",
+      "MANORAMA|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117430_1355275_21012025042307.xml",
+      "MASTEK|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117278_1347554_16012025043533.xml",
+      "MASTEK|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117276_1347540_16012025043339.xml",
+      "MBAPL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117245_1346463_15012025060116.xml",
+      "METROBRAND|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117301_1348286_16012025093100.xml",
+      "METROBRAND|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117299_1348281_16012025092711.xml",
+      "MGEL|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117371_1351127_18012025061510.xml",
+      "MGEL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117370_1351122_18012025061257.xml",
+      "MITTAL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117514_1358904_23012025111908.xml",
+      "MPHASIS|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117598_1360049_24012025010704.xml",
+      "MPHASIS|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117597_1360044_24012025010454.xml",
+      "MPSLTD|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117562_1359641_23012025065259.xml",
+      "MPSLTD|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117554_1359571_23012025062441.xml",
+      "MROTEK|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117355_1350693_18012025035957.xml",
+      "MROTEK|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117356_1350700_18012025040316.xml",
+      "MRPL|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117382_1352118_20012025022741.xml",
+      "MRPL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117381_1352112_20012025022455.xml",
+      "NAM-INDIA|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117568_1359686_23012025072045.xml",
+      "NAM-INDIA|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117567_1359677_23012025071433.xml",
+      "NATHBIOGEN|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117544_1359304_23012025043341.xml",
+      "NATHBIOGEN|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117543_1359298_23012025043124.xml",
+      "NAVKARCORP|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117765_1361997_27012025043642.xml",
+      "NDLVENTURE|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117571_1359720_23012025073935.xml",
+      "NDTV|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117738_1361377_25012025050317.xml",
+      "NDTV|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117736_1361369_25012025050053.xml",
+      "NELCO|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117238_1346241_15012025045717.xml",
+      "NELCO|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117237_1346228_15012025045441.xml",
+      "NEWGEN|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117398_1352901_20012025045828.xml",
+      "NEWGEN|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117399_1352919_20012025050013.xml",
+      "NEXTMEDIA|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117337_1350214_17012025072251.xml",
+      "NEXTMEDIA|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117336_1350205_17012025072108.xml",
+      "NGIL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117850_1363077_28012025042216.xml",
+      "NIITLTD|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117609_1360193_24012025031042.xml",
+      "NIITLTD|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117608_1360190_24012025030803.xml",
+      "NIITMTS|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117481_1357059_22012025042631.xml",
+      "NIITMTS|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117480_1357056_22012025042509.xml",
+      "NTPCGREEN|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117751_1361561_26012025103632.xml",
+      "NTPC|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117749_1361511_25012025074359.xml",
+      "NTPC|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117748_1361507_25012025073738.xml",
+      "NURECA|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117677_1360875_24012025074413.xml",
+      "NURECA|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117676_1360871_24012025074308.xml",
+      "NUVOCO|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117496_1357291_22012025062223.xml",
+      "NUVOCO|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117495_1357285_22012025062058.xml",
+      "OBEROIRLTY|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117441_1355510_21012025051037.xml",
+      "OBEROIRLTY|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117440_1355496_21012025050557.xml",
+      "OFSS|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117256_1346694_15012025083726.xml",
+      "OFSS|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117255_1346691_15012025083608.xml",
+      "ONWARDTEC|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117428_1354721_21012025014331.xml",
+      "ONWARDTEC|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117427_1354714_21012025014201.xml",
+      "ORIENTBELL|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117715_1361236_25012025030016.xml",
+      "ORIENTBELL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117713_1361230_25012025025802.xml",
+      "ORIENTCEM|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117618_1360304_24012025035950.xml",
+      "ORIENTHOT|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117232_1346035_15012025035213.xml",
+      "ORIENTHOT|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117231_1346026_15012025035023.xml",
+      "PANACHE|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117477_1356981_22012025033302.xml",
+      "PANACHE|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117476_1356976_22012025033017.xml",
+      "PAYTM|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117412_1353590_20012025063743.xml",
+      "PAYTM|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117413_1353602_20012025063856.xml",
+      "PCBL|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117197_1342621_10012025094609.xml",
+      "PCBL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117196_1342614_10012025094056.xml",
+      "PEL|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117793_1362415_27012025080320.xml",
+      "PEL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117783_1362318_27012025064558.xml",
+      "PERSISTENT|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117508_1357475_22012025090715.xml",
+      "PERSISTENT|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117509_1357479_22012025090923.xml",
+      "PETRONET|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117836_1362880_28012025025512.xml",
+      "PETRONET|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117835_1362872_28012025024952.xml",
+      "PIDILITIND|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117518_1358926_23012025113009.xml",
+      "PIDILITIND|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117516_1358916_23012025112708.xml",
+      "PILITA|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117587_1359854_24012025101942.xml",
+      "PLASTIBLEN|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117307_1348735_17012025125611.xml",
+      "PNBHOUSING|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117471_1356840_22012025012404.xml",
+      "PNBHOUSING|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117470_1356838_22012025012026.xml",
+      "POCL|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117627_1360412_24012025044946.xml",
+      "POCL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117626_1360409_24012025044825.xml",
+      "POLYCAB|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117488_1357164_22012025051528.xml",
+      "POLYCAB|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117487_1357150_22012025051222.xml",
+      "PONNIERODE|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117323_1349568_17012025050704.xml",
+      "PREMIERPOL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117761_1361948_27012025041124.xml",
+      "PRIMESECU|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117454_1356541_21012025101750.xml",
+      "PRUDENT|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117786_1362344_27012025070235.xml",
+      "PRUDENT|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117785_1362338_27012025065810.xml",
+      "PSB|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117251_1346613_15012025065402.xml",
+      "PUNJABCHEM|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117840_1363007_28012025040158.xml",
+      "PUNJABCHEM|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117839_1363001_28012025040012.xml",
+      "RADHIKAJWE|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117312_1348981_17012025025019.xml",
+      "RAILTEL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117799_1362438_27012025090323.xml",
+      "RAJRATAN|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117551_1359465_23012025054802.xml",
+      "RAJRATAN|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117549_1359449_23012025054308.xml",
+      "RALLIS|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117342_1350307_17012025084254.xml",
+      "RBLBANK|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117354_1350687_18012025035755.xml",
+      "RBLBANK|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117353_1350672_18012025035601.xml",
+      "REFEX|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117814_1362610_28012025112739.xml",
+      "REFEX|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117813_1362604_28012025112420.xml",
+      "RELIANCE|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117297_1348248_16012025081520.xml",
+      "RELIANCE|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117298_1348254_16012025082021.xml",
+      "RIIL|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117244_1346347_15012025052332.xml",
+      "RIIL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117243_1346335_15012025052018.xml",
+      "RITES|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117844_1363034_28012025040908.xml",
+      "RITES|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117843_1363029_28012025040757.xml",
+      "ROSSARI|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117452_1356457_21012025083704.xml",
+      "ROSSARI|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117451_1356449_21012025083539.xml",
+      "ROSSELLIND|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117791_1362404_27012025075855.xml",
+      "ROUTE|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117857_1363136_28012025044002.xml",
+      "ROUTE|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117856_1363128_28012025043847.xml",
+      "RPEL|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117425_1354538_21012025124259.xml",
+      "RPEL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117426_1354546_21012025124424.xml",
+      "RSSOFTWARE|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117469_1356830_22012025011321.xml",
+      "RSSOFTWARE|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117468_1356821_22012025011018.xml",
+      "RTNPOWER|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117492_1357221_22012025054726.xml",
+      "RTNPOWER|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117491_1357218_22012025054608.xml",
+      "RUSHIL|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117841_1363013_28012025040516.xml",
+      "RUSHIL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117837_1362982_28012025035454.xml",
+      "SAGCEM|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117695_1361069_25012025115019.xml",
+      "SAGCEM|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117694_1361066_25012025114803.xml",
+      "SAMPANN|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117633_1360486_24012025051518.xml",
+      "SAMPANN|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117632_1360478_24012025051345.xml",
+      "SANGHIIND|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117794_1362422_27012025082638.xml",
+      "SASKEN|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117644_1360569_24012025054557.xml",
+      "SASKEN|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117645_1360575_24012025054702.xml",
+      "SBC|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117721_1361276_25012025033440.xml",
+      "SBC|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117720_1361273_25012025033338.xml",
+      "SBFC|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117742_1361409_25012025052202.xml",
+      "SBFC|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117741_1361406_25012025051811.xml",
+      "SENORES|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117594_1360008_24012025123855.xml",
+      "SENORES|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117593_1360002_24012025123725.xml",
+      "SERVOTECH|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117473_1356888_22012025022824.xml",
+      "SERVOTECH|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117472_1356884_22012025022656.xml",
+      "SESHAPAPER|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117378_1351352_19012025021313.xml",
+      "SESHAPAPER|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117343_1350339_17012025091143.xml",
+      "SHAH|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117195_1342525_10012025072124.xml",
+      "SHAH|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117194_1342520_10012025071736.xml",
+      "SHAKTIPUMP|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117698_1361103_25012025123019.xml",
+      "SHAKTIPUMP|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117699_1361107_25012025123332.xml",
+      "SHANTI|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117479_1357020_22012025040026.xml",
+      "SHANTI|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117478_1357011_22012025035546.xml",
+      "SHARDACROP|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117630_1360451_24012025050751.xml",
+      "SHARDACROP|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117629_1360446_24012025050637.xml",
+      "SHEKHAWATI|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117288_1347978_16012025062822.xml",
+      "SHEMAROO|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117286_1347768_16012025052825.xml",
+      "SHEMAROO|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117285_1347762_16012025052641.xml",
+      "SHOPERSTOP|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117229_1345433_14012025073522.xml",
+      "SHOPERSTOP|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117228_1345429_14012025073319.xml",
+      "SHREDIGCEM|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117693_1361022_25012025085700.xml",
+      "SHREDIGCEM|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117692_1361019_25012025085443.xml",
+      "SHRENIK|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117206_1343474_13012025024913.xml",
+      "SHRIRAMFIN|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117665_1360798_24012025070921.xml",
+      "SHRIRAMFIN|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117664_1360794_24012025070653.xml",
+      "SIYSIL|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117744_1361430_25012025053400.xml",
+      "SIYSIL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117743_1361423_25012025053140.xml",
+      "SOLARA|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117674_1360861_24012025073653.xml",
+      "SOLARA|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117673_1360850_24012025073253.xml",
+      "SONACOMS|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117581_1359784_23012025083325.xml",
+      "SONACOMS|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117582_1359791_23012025083833.xml",
+      "SOUTHBANK|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117437_1355455_21012025045832.xml",
+      "SOUTHBANK|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117436_1355446_21012025045629.xml",
+      "SPANDANA|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117576_1359744_23012025074742.xml",
+      "SPANDANA|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117575_1359742_23012025074518.xml",
+      "SPENCERS|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117293_1348216_16012025074104.xml",
+      "SPENCERS|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117291_1348207_16012025073917.xml",
+      "SPLPETRO|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117341_1350281_17012025081452.xml",
+      "SSWL|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117327_1349790_17012025055306.xml",
+      "SSWL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117326_1349777_17012025055037.xml",
+      "STEELXIND|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117724_1361308_25012025041841.xml",
+      "STEL|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117484_1357116_22012025045714.xml",
+      "STEL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117483_1357105_22012025045138.xml",
+      "STLTECH|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117332_1349902_17012025061342.xml",
+      "STLTECH|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117331_1349895_17012025061200.xml",
+      "SUMICHEM|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117769_1362046_27012025045724.xml",
+      "SUMICHEM|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117768_1362040_27012025045536.xml",
+      "SUNDRMFAST|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117754_1361785_27012025020220.xml",
+      "SUNDRMFAST|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117753_1361782_27012025020041.xml",
+      "SUNTECK|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117422_1354001_20012025092449.xml",
+      "SUNTECK|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117421_1353997_20012025092212.xml",
+      "SUPREMEIND|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117407_1353399_20012025061254.xml",
+      "SUPREMEIND|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117406_1353383_20012025061129.xml",
+      "SUPRIYA|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117641_1360545_24012025053854.xml",
+      "SURANASOL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117696_1361085_25012025120353.xml",
+      "SURYODAY|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117619_1360333_24012025041800.xml",
+      "SUVEN|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117668_1360812_24012025071431.xml",
+      "SUVEN|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117663_1360791_24012025070638.xml",
+      "SUZLON|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117858_1363139_28012025044027.xml",
+      "SUZLON|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117855_1363127_28012025043846.xml",
+      "SWSOLAR|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117281_1347664_16012025050517.xml",
+      "SWSOLAR|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117287_1347883_16012025055856.xml",
+      "SYNGENE|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117558_1359606_23012025064042.xml",
+      "SYNGENE|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117556_1359598_23012025063910.xml",
+      "TARACHAND|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117599_1360065_24012025011723.xml",
+      "TARIL|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117177_1339340_08012025021942.xml",
+      "TARIL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117176_1339335_08012025021831.xml",
+      "TATACOMM|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117497_1357317_22012025063635.xml",
+      "TATACOMM|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117498_1357324_22012025064007.xml",
+      "TATAELXSI|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117179_1341237_09012025073229.xml",
+      "TATASTEEL|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117788_1362364_27012025071559.xml",
+      "TATASTEEL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117787_1362360_27012025071333.xml",
+      "TATATECH|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117435_1355436_21012025045526.xml",
+      "TCI|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117737_1361374_25012025050247.xml",
+      "TCI|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117735_1361367_25012025050042.xml",
+      "TCS|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117182_1341298_09012025093940.xml",
+      "TCS|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117180_1341293_09012025093547.xml",
+      "TECHM|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117316_1349320_17012025041910.xml",
+      "TECHM|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117315_1349311_17012025041758.xml",
+      "TIPSMUSIC|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117489_1357178_22012025051950.xml",
+      "TOKYOPLAST|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117853_1363104_28012025043155.xml",
+      "TOKYOPLAST|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117849_1363075_28012025042205.xml",
+      "TORNTPHARM|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117639_1360534_24012025053307.xml",
+      "TORNTPHARM|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117638_1360530_24012025053059.xml",
+      "TPHQ|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117183_1341383_10012025110720.xml",
+      "TREEHOUSE|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117701_1361122_25012025124609.xml",
+      "TREEHOUSE|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117700_1361119_25012025124443.xml",
+      "TRIDENT|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117703_1361144_25012025010728.xml",
+      "TRIDENT|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117702_1361140_25012025010524.xml",
+      "TTKHLTCARE|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117648_1360661_24012025062215.xml",
+      "TTKPRESTIG|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117868_1363271_28012025052037.xml",
+      "TTKPRESTIG|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117867_1363260_28012025051857.xml",
+      "TTML|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117520_1358950_23012025114353.xml",
+      "TVSMOTOR|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117847_1363057_28012025041555.xml",
+      "TVSMOTOR|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117845_1363038_28012025041205.xml",
+      "UCOBANK|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117448_1356300_21012025073001.xml",
+      "UCOBANK|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117447_1356281_21012025072316.xml",
+      "UDS|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117805_1362490_27012025103252.xml",
+      "UDS|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117804_1362487_27012025103147.xml",
+      "UEL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117537_1359149_23012025024426.xml",
+      "UGROCAP|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117684_1360913_24012025080632.xml",
+      "UJJIVANSFB|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117578_1359754_23012025075648.xml",
+      "ULTRACEMCO|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117564_1359649_23012025065930.xml",
+      "ULTRACEMCO|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117563_1359645_23012025065602.xml",
+      "UNIONBANK|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117864_1363200_28012025045905.xml",
+      "UNIONBANK|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117860_1363165_28012025045147.xml",
+      "UNITDSPR|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117584_1359802_23012025085225.xml",
+      "UNITDSPR|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117583_1359799_23012025085002.xml",
+      "V2RETAIL|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117589_1359871_24012025104204.xml",
+      "V2RETAIL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117588_1359868_24012025104009.xml",
+      "VARDHACRLC|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117352_1350670_18012025035551.xml",
+      "VASCONEQ|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117758_1361808_27012025022142.xml",
+      "VASCONEQ|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117757_1361804_27012025022032.xml",
+      "VHL|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117775_1362166_27012025055201.xml",
+      "VHL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117774_1362153_27012025054900.xml",
+      "VIDHIING|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117395_1352610_20012025041323.xml",
+      "VIDHIING|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117392_1352568_20012025040725.xml",
+      "VIJIFIN|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_117272_1347327_16012025032509.xml",
+      "VIMTALABS|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117660_1360756_24012025064930.xml",
+      "VIMTALABS|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117658_1360741_24012025064650.xml",
+      "VINYLINDIA|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117308_1348797_17012025012130.xml",
+      "VISHNU|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117649_1360666_24012025062406.xml",
+      "VISHNU|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117647_1360657_24012025062159.xml",
+      "VTL|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117467_1356810_22012025125726.xml",
+      "VTL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117466_1356806_22012025125452.xml",
+      "WAAREEINDO|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117542_1359284_23012025042348.xml",
+      "WEALTH|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117779_1362248_27012025061542.xml",
+      "WEALTH|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117778_1362220_27012025060442.xml",
+      "WENDT|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117521_1358955_23012025114539.xml",
+      "WENDT|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117519_1358943_23012025114144.xml",
+      "WHEELS|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117820_1362691_28012025122219.xml",
+      "WHEELS|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117819_1362683_28012025122011.xml",
+      "WIPRO|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117318_1349352_17012025042601.xml",
+      "WIPRO|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117317_1349345_17012025042424.xml",
+      "WONDERLA|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117818_1362668_28012025120812.xml",
+      "YATHARTH|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117784_1362322_27012025064722.xml",
+      "YATHARTH|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117782_1362313_27012025064503.xml",
+      "YESBANK|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117716_1361240_25012025030326.xml",
+      "YESBANK|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_117714_1361233_25012025025827.xml",
+      "ZEEL|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117580_1359761_23012025080318.xml",
+      "ZEEL|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117579_1359758_23012025080107.xml",
+      "ZENSARTECH|CONSOLIDATED|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117538_1359195_23012025031838.xml",
+      "ZENSARTECH|STANDALONE|2024|Q3": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_117539_1359202_23012025032019.xml"
+    },
+    "pead_figures": {
+      "GABRIEL|STANDALONE|2026|Q2": {
+        "exc": 0,
+        "pat": 68385000000,
+        "sales": 1399179000000,
+        "url": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1765300_14122026051836_WEB.xml"
+      },
+      "GUJAPOLLO|CONSOLIDATED|2026|Q2": {
+        "exc": 0,
+        "pat": 1973700000,
+        "sales": 19978300000,
+        "url": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1765442_15122026111048_WEB.xml"
+      },
+      "GUJAPOLLO|STANDALONE|2026|Q2": {
+        "exc": 0,
+        "pat": 137200000,
+        "sales": 17739400000,
+        "url": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1765441_15122026110952_WEB.xml"
+      },
+      "HALDER|CONSOLIDATED|2026|Q2": {
+        "exc": 0,
+        "pat": 4020300000,
+        "sales": 239514300000,
+        "url": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1765168_13122026084133_WEB.xml"
+      },
+      "HALDER|STANDALONE|2026|Q2": {
+        "exc": 0,
+        "pat": 4045800000,
+        "sales": 228058100000,
+        "url": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1765167_13122026084044_WEB.xml"
+      },
+      "IL&FSENGG|CONSOLIDATED|2026|Q2": {
+        "exc": 0,
+        "pat": -7268500000,
+        "sales": 39970000000,
+        "url": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1765246_14122026031156_WEB.xml"
+      },
+      "IL&FSENGG|STANDALONE|2026|Q2": {
+        "exc": 0,
+        "pat": -7289700000,
+        "sales": 39970000000,
+        "url": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1765244_14122026031048_WEB.xml"
+      },
+      "JBFIND|STANDALONE|2026|Q2": {
+        "exc": -70000000,
+        "pat": -740000000,
+        "sales": 0,
+        "url": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1765514_15122026023458_WEB.xml"
+      },
+      "SSWL|CONSOLIDATED|2026|Q2": {
+        "exc": 0,
+        "pat": 116946700000,
+        "sales": 1929921500000,
+        "url": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1765469_15122026123512_WEB.xml"
+      },
+      "SSWL|STANDALONE|2026|Q2": {
+        "exc": 0,
+        "pat": 118782500000,
+        "sales": 1929921500000,
+        "url": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1765471_15122026123526_WEB.xml"
+      },
+      "SUPERSPIN|STANDALONE|2026|Q2": {
+        "exc": 0,
+        "pat": 337900000,
+        "sales": 1467300000,
+        "url": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1765661_15122026062854_WEB.xml"
+      },
+      "VENKEYS|STANDALONE|2026|Q2": {
+        "exc": 0,
+        "pat": 14610000000,
+        "sales": 1066010000000,
+        "url": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1765209_14122026010703_WEB.xml"
+      }
+    },
     "pending_docs": {}
   },
   "coverage": {},
@@ -2232,7 +5680,7 @@
       "outcome": "QUALIFIED"
     }
   },
-  "last_run_utc": "2026-12-15T18:17:43.168117+00:00",
+  "last_run_utc": "2026-12-15T18:19:57.513026+00:00",
   "manual_actions": [],
   "rejections": {
     "9a0ea53c2860fabc7466e4375c0e07017d8435863bcd830c4acde2855ab3f0b5": {
@@ -3382,6 +6830,13 @@
       "reason": "SOURCE_UNVERIFIED",
       "recorded_at": "2026-12-05T08:42:10.601543+00:00"
     },
+    "dfa0ace83919fe1adf9d49074e43875495fee548df62fe4d6b5e0ad10c16b47a": {
+      "event_id": "dfa0ace83919fe1adf9d49074e43875495fee548df62fe4d6b5e0ad10c16b47a",
+      "module": "RESULTS_SURGE",
+      "outcome": "REVIEW_REQUIRED",
+      "reason": "IDENTITY_INCOMPLETE",
+      "recorded_at": "2026-12-15T18:20:23.545627+00:00"
+    },
     "e5433e55f48561ee63944e81e838442ac722033ab2a2b4406cf2842a63083aa6": {
       "event_id": "e5433e55f48561ee63944e81e838442ac722033ab2a2b4406cf2842a63083aa6",
       "module": "BIG_ORDERS",
@@ -3516,7 +6971,7 @@
       "recorded_at": "2026-12-10T18:12:08.975324+00:00"
     }
   },
-  "revision": 313,
+  "revision": 314,
   "schema_version": "1.0",
   "seq_counters": {},
   "source_outages": []
