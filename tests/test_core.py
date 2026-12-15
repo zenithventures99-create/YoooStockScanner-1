@@ -661,8 +661,9 @@ def test_rs_20_restated_flagged(outbox, allow_synthetic):
 
 # ---------- INTEGRATION ----------
 
-def test_int_01_fixture_only_non_zero(tmp_path):
+def test_int_01_fixture_only_non_zero(tmp_path, monkeypatch):
     from artha.scanner import run
+    monkeypatch.setenv("OPERATOR_CHAT_ID", "test-operator")
     fixtures = tmp_path / "f.json"
     fixtures.write_text(json.dumps({"events": []}))
     code, report = run(

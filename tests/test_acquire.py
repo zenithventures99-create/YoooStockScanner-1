@@ -40,7 +40,7 @@ def test_valid_empty_feed_is_ok():
 def test_cursor_held_behind_unaccounted():
     st = StateData()
     un = [NOW - timedelta(hours=3)]
-    C.advance_cursor(st, "x", [NOW - timedelta(hours=6)], un, NOW, None, None)
+    C.advance_cursor(st, "x", [NOW - timedelta(hours=6)], un, True, NOW, None, None)
     wm = C.parse_dt(st.checkpoints["acq_v2"]["x"]["watermark"])
     assert wm < un[0] and wm < NOW
 
@@ -48,19 +48,19 @@ def test_cursor_held_behind_unaccounted():
 def test_cursor_advances_to_max_accounted():
     st = StateData()
     p = NOW - timedelta(hours=2)
-    C.advance_cursor(st, "x", [p], [], NOW, None, None)
+    C.advance_cursor(st, "x", [p], [], False, NOW, None, None)
     assert C.parse_dt(st.checkpoints["acq_v2"]["x"]["watermark"]) == p
 
 
 def test_cursor_never_wallclock_on_empty():
     st = StateData()
-    C.advance_cursor(st, "x", [], [], NOW, None, None)
+    C.advance_cursor(st, "x", [], [], False, NOW, None, None)
     assert C.parse_dt(st.checkpoints["acq_v2"]["x"]["watermark"]) < NOW
 
 
 def test_window_has_overlap():
     st = StateData()
-    C.advance_cursor(st, "x", [NOW - timedelta(hours=1)], [], NOW, None, None)
+    C.advance_cursor(st, "x", [NOW - timedelta(hours=1)], [], False, NOW, None, None)
     start, _ = C.scan_window(st, "x", NOW + timedelta(minutes=10))
     assert start < NOW - timedelta(hours=1)
 
@@ -87,7 +87,7 @@ def test_exchange_identity_stable_across_text_drift():
 def test_volume_collapse_flag():
     st = StateData()
     st.checkpoints["acq_hist"] = {"x": [
-        {"t": NOW.isoformat(), "hour": NOW.hour, "d": 500, "r": 50, "ok": True, "p": "xml"}
+        {"t": NOW.isoformat(), "hour": NOW.hour, "discovered": 500, "retrieved": 50, "ok": True, "paths": "xml"}
         for _ in range(6)]}
     m = C.Metrics(source="x", discovered=3, retrieved=3, enqueued=3, ok=True, paths=["xml"])
     assert any("VOLUME_COLLAPSE" in a for a in C.detect_anomalies(st, "x", m, NOW))

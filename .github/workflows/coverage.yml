@@ -21,12 +21,16 @@ jobs:
         if: always()
         run: |
           python -c "import artha.acquire.common as c; print('common OK', hasattr(c,'doc_key'))"
-          python -c "import artha.acquire.xbrl as x; print('xbrl OK')"
-          python -c "import artha.acquire.nse; print('nse OK')"
-          python -c "import artha.acquire.bse; print('bse OK')"
+          python -c "import artha.acquire.xbrl as x; print('xbrl OK', hasattr(x,'extract_annual_revenue'))"
+          python -c "import artha.acquire as a; print('acquire exports OK', all(hasattr(a,n) for n in ('parse_dt','rss_items','advance_cursor','scan_window','classify','bse_scrip','bse_company','Metrics','detect_anomalies')))"
+          python -c "import artha.acquire.nse, artha.acquire.bse, artha.acquire.revenue; print('adapters OK')"
+          python -c "from artha.engines import results_surge, big_orders; print('engines OK')"
+      - name: Regression locks
+        if: always()
+        run: python -m pytest tests/test_acquire.py -q --tb=short
       - name: Full suite
         if: always()
-        run: python -m pytest -q --tb=short || true
+        run: python -m pytest -q --tb=short
       - name: Coverage audit
         if: always()
-        run: python scripts/coverage_audit.py || true 
+        run: python scripts/coverage_audit.py || true

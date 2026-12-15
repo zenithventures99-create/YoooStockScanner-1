@@ -1,7 +1,8 @@
 name: Project Artha Scanner
 on:
   schedule:
-    - cron: '*/10 3-14 * * 1-6' # 08:30 - 20:30 IST (Mon-Sat)
+    - cron: '*/10 3-18 * * 1-6' # 08:30 - 23:59 IST (Mon-Sat)
+    - cron: '*/30 19-23,0-2 * * *' # overnight/Sunday catch-up (01:00-08:00 IST + Sun)
   workflow_dispatch:
     inputs:
       mode:
@@ -14,6 +15,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: artha-scan
+  cancel-in-progress: false
+
 jobs:
   scan:
     runs-on: ubuntu-latest
@@ -21,22 +26,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: File diagnostics
-        if: always()
-        run: |
-          echo "=== artha/acquire contents (disk) ==="
-          ls -la artha/acquire/ || echo "DIR MISSING"
-          echo "=== tracked by git (is it committed?) ==="
-          git ls-files artha/acquire/ || echo "NOTHING TRACKED"
-          echo "=== any common file anywhere ==="
-          find . -iname '*common*' -not -path './.git/*' || echo NONE
-          echo "=== import test ==="
-          python3 -c "import artha.acquire.common as c; print('COMMON OK', c.__file__)" || true
-          echo "=== pending key check ==="
-          grep -n "pending_doc" artha/scanner.py || echo "NO PENDING REFS FOUND"
-
       - uses: actions/setup-python@v5
-        with: { python-version: '3.12' }
+        with:
+          python-version: '3.12'
 
       - name: Install Dependencies
         run: pip install -r requirements.txt
@@ -45,22 +37,13 @@ jobs:
         env:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           CHAT_ID: ${{ secrets.CHAT_ID }}
-          OPERATOR_CHAT_ID: ${{ secrets.OPERATOR_CHAT_ID }} # CRITICAL: Add this to Secrets
+          OPERATOR_CHAT_ID: ${{ secrets.OPERATOR_CHAT_ID }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           STATE_BRANCH: artha-state
-          POLICY_PATH: config/policy.approved.json # Use approved policy
+          POLICY_PATH: config/policy.approved.json
           # dry_run=True for DRY_RUN and for scheduled runs (no input). FIXTURE and LIVE send real alerts.
           DRY_RUN: ${{ (github.event.inputs.mode == 'FIXTURE' || github.event.inputs.mode == 'LIVE') && '0' || '1' }}
           # FIXTURES_PATH only set for FIXTURE mode (one-off test of the full alert pipeline).
           FIXTURES_PATH: ${{ github.event.inputs.mode == 'FIXTURE' && 'tests/fixtures/qualifying_test.json' || '' }}
         run: python -m artha.scanner
-
-      - name: Commit State
-        if: always()
-        run: |
-          git config user.name "artha-bot"
-          git config user.email "bot@artha.local"
-          git add state.json || true
-          git diff --staged --quiet || git commit -m "state: update"
-          git push origin HEAD:artha-state || true
