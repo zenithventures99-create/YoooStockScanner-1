@@ -6298,6 +6298,13 @@
       "reason": "SOURCE_UNVERIFIED",
       "recorded_at": "2026-12-04T09:13:36.664370+00:00"
     },
+    "60bc38efd213b4f56f3b044943f8764d4b1ae0d3d1fc78e75ec1d52bd88170d5": {
+      "event_id": "60bc38efd213b4f56f3b044943f8764d4b1ae0d3d1fc78e75ec1d52bd88170d5",
+      "module": "RESULTS_SURGE",
+      "outcome": "REVIEW_REQUIRED",
+      "reason": "FINANCIAL_SECTOR_OR_UNKNOWN",
+      "recorded_at": "2026-12-15T18:20:32.333717+00:00"
+    },
     "63103295811e337add01d489d10487bf54252b7070b0a92fdb3874a7b6daf855": {
       "event_id": "63103295811e337add01d489d10487bf54252b7070b0a92fdb3874a7b6daf855",
       "module": "RESULTS_SURGE",
@@ -6999,7 +7006,7 @@
       "recorded_at": "2026-12-10T18:12:08.975324+00:00"
     }
   },
-  "revision": 319,
+  "revision": 320,
   "schema_version": "1.0",
   "seq_counters": {},
   "source_outages": []
