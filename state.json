@@ -2191,8 +2191,29 @@
     "pending_docs": {}
   },
   "coverage": {},
-  "events": {},
-  "last_run_utc": "2026-12-15T18:12:54.078866+00:00",
+  "events": {
+    "e8fbb152f96a01c620cafa60ccefd488c3ef636e291b4ed131ab7e27b67de252": {
+      "at": "2026-12-15T18:17:43.168400+00:00",
+      "detail": {
+        "cross_source_verification": "NOT VERIFIED",
+        "data_completeness": "PARTIAL",
+        "limitations": [],
+        "loss_to_profit": false,
+        "mcap_status": "PASS",
+        "pat_floor_status": "PASS",
+        "pat_growth": true,
+        "pat_trigger": true,
+        "restated": false,
+        "restatement_status": "UNKNOWN",
+        "sales_growth": true,
+        "sales_trigger": true,
+        "trigger": "BOTH"
+      },
+      "module": "RESULTS_SURGE",
+      "outcome": "QUALIFIED"
+    }
+  },
+  "last_run_utc": "2026-12-15T18:17:43.168117+00:00",
   "manual_actions": [],
   "rejections": {
     "9a0ea53c2860fabc7466e4375c0e07017d8435863bcd830c4acde2855ab3f0b5": {
@@ -3476,7 +3497,7 @@
       "recorded_at": "2026-12-10T18:12:08.975324+00:00"
     }
   },
-  "revision": 308,
+  "revision": 309,
   "schema_version": "1.0",
   "seq_counters": {},
   "source_outages": []
