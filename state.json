@@ -8,15 +8,15 @@
           "attempts": 1,
           "detail": "",
           "idx": 0,
-          "message_id": null,
+          "message_id": 5,
           "next_attempt_at": null,
-          "status": "SENDING",
+          "status": "SENT",
           "text": "\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nPROJECT ARTHA\nRESULTS SURGE ALERT\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\nAlert ID: AR-PEAD-20261215-e8fbb152\nGenerated: 15 Dec 2026, 23:47:44 IST\n\nARTHA TEST INDUSTRIES LIMITED\nNSE: ARTHATEST / BSE: NOT AVAILABLE | Industrial Manufacturing\n\nMarket Capitalisation: Rs 5000.00 Cr\nMarket Cap As Of: NOT AVAILABLE\n\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nQUARTERLY RESULTS\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\nReporting Period: Q2 FY2026-27\nAccounting Basis: UNKNOWN\nAnnouncement Date: NOT AVAILABLE\nDetection Time: 15 Dec 2026, 23:47:43 IST\nDetection Lag: Not calculable\n\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nFINANCIAL COMPARISON \u2014 YoY\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\nMetric Current Previous Change\n\nRevenue Rs 3000.00 Cr Rs 1000.00 Cr 200.00%\nPAT Rs 300.00 Cr  Rs 100.00 Cr  200.00%\nEPS NOT AVAILABLE NOT AVAILABLE NOT EVALUABLE\nEBITDA Margin NOT AVAILABLE NOT AVAILABLE NOT EVALUABLE\nOperating Cash\nFlow NOT AVAILABLE NOT AVAILABLE NOT EVALUABLE\n\nComparison Period: Same quarter of previous FY\n\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nTRIGGER ANALYSIS\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\nTrigger Metric: Both\nRevenue Growth: 200.00%\nPAT Growth: 200.00%\n\nConfigured Growth Threshold: >100%\n\nRevenue Trigger: PASS\nPAT Trigger: PASS\n\nPrior-Period PAT Floor: Rs 5 Cr\nPAT Floor Status: PASS\n\nMarket Capitalisation Threshold: Rs 1,000 Cr\nMarket Cap Status: PASS\n\nPolicy Version: 84179492611899e8\nUnresolved Owner Decisions: NONE\n\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nMARKET CONTEXT\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n5 Trading Days Pre-Event: NOT AVAILABLE\n1 Trading Day Post-Event: PENDING\nVolume vs 20-Day Average: NOT AVAILABLE\n\nMarket Data Source: NOT AVAILABLE\nMarket Data As Of: NOT AVAILABLE\n\nNote: Post-event performance is supplied in a separate\nfollow-up update after the first complete post-event\ntrading session, when verified data becomes available.\n\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nEVIDENCE & VERIFICATION\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\nOfficial Exchange Filing:\nhttps://nseindia.com\n\nAdditional Official Source:\nNOT AVAILABLE\n\nFinancial Data Source: NOT AVAILABLE\nRetrieved At: NOT AVAILABLE\n\nEvidence SHA-256:\nNOT AVAILABLE\n\nCross-Source Verification:\nNOT VERIFIED\n\nRestatement Status:\nUNKNOWN\n\nData Completeness:\nPARTIAL\n\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nFINAL STATUS\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\nSTATUS: QUALIFIED\n\nLimitations:\nNONE\n\nScreening information only.\nNot investment advice.\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501",
           "total": 1
         }
       ],
-      "status": "IN_PROGRESS",
-      "updated_at": "2026-12-15T18:17:46.579616+00:00"
+      "status": "DELIVERY_CONFIRMED",
+      "updated_at": "2026-12-15T18:17:50.392590+00:00"
     }
   },
   "checkpoints": {
@@ -3516,7 +3516,7 @@
       "recorded_at": "2026-12-10T18:12:08.975324+00:00"
     }
   },
-  "revision": 311,
+  "revision": 312,
   "schema_version": "1.0",
   "seq_counters": {},
   "source_outages": []
