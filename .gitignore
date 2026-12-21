@@ -3,3 +3,8 @@ __pycache__/
 .pytest_cache/
 state.json
 state.json.lock
+state.json.sqlite3
+state.json.sqlite3-*
+quarantine/
+*.sqlite3-wal
+*.sqlite3-shm

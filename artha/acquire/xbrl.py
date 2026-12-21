@@ -214,7 +214,7 @@ def describe(raw: bytes, limit: int = 40) -> dict:
     }
 
 
-def extract(raw: bytes) -> Dict[str, Any]:
+def _extract_impl(raw: bytes) -> Dict[str, Any]:
     res: Dict[str, Any] = {
         "ok": False, "reason": "", "period": None, "prior_period": None,
         "basis": None, "revenue_metric": None, "symbol": None,
@@ -288,7 +288,7 @@ def extract(raw: bytes) -> Dict[str, Any]:
     return res
 
 
-def extract_annual_revenue(raw: bytes) -> Dict[str, Any]:
+def _extract_annual_impl(raw: bytes) -> Dict[str, Any]:
     """Return annual audited RevenueFromOperations for a full-FY context.
     Fail-closed on ambiguity.
     """
@@ -344,6 +344,28 @@ def extract_annual_revenue(raw: bytes) -> Dict[str, Any]:
         return res
     res["ok"] = True
     res["reason"] = "OK"
+    return res
+
+
+def _quarantine_failure(raw: bytes, res: dict, kind: str) -> None:
+    from .. import quarantine
+
+    if raw and not res.get("ok") and res.get("reason"):
+        quarantine.capture(raw, kind=kind, reason=str(res["reason"]),
+                           ext="xml", event_id=str(res.get("symbol") or "")[:16])
+
+
+def extract(raw: bytes) -> Dict[str, Any]:
+    """Parse a quarterly filing, quarantining the bytes on context failure."""
+    res = _extract_impl(raw)
+    _quarantine_failure(raw, res, "xbrl_context")
+    return res
+
+
+def extract_annual_revenue(raw: bytes) -> Dict[str, Any]:
+    """Parse an annual filing, quarantining the bytes on context failure."""
+    res = _extract_annual_impl(raw)
+    _quarantine_failure(raw, res, "xbrl_context")
     return res
 
 

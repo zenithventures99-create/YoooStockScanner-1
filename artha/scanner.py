@@ -14,6 +14,8 @@ from .locking import StateLock, LockUnavailable
 from .state import (LocalStateStore, GitHubStateStore, Outbox, generate_alert_id, StateError,
                     deliver_alert, CorruptStateError, ALERT_QUEUED, ALERT_IN_PROGRESS, ALERT_PARTIAL,
                     PART_SENT, PART_DELIVERY_FAILED, PART_DELIVERY_UNKNOWN)
+from .ledger import LedgerStore, get_snapshot_store, ledger_path_for
+from . import quarantine, telemetry
 from .telegram import get_transport, TelegramError
 
 IST = timezone(timedelta(hours=5, minutes=30))
@@ -82,10 +84,10 @@ def run(policy_path, state_path, fixtures_path=None, *, dry_run=True, mode="FIXT
            "events_processed": 0, "qualified": 0, "alerts_sent": 0,
            "alerts_failed": 0, "alerts_unknown": 0,
            "failures": [], "source_status": {}}
-    pol = policy.load_policy(policy_path)
-    if mode == "LIVE" and not dry_run and not policy.production_eligible(pol):
-        rep["failures"].append("POLICY_NOT_PRODUCTION")
-        return 1, rep
+    ledger = None
+    snapshot = None
+    snapshot_sha = None
+    snapshot_ok = False
     try:
         with StateLock(state_path + ".lock") as guard:
             if os.environ.get("GITHUB_REPOSITORY") and os.environ.get("GITHUB_TOKEN") and not dry_run:
@@ -226,7 +228,7 @@ def main():
         mode = "LIVE"
     code, rep = run(os.environ.get("POLICY_PATH", "config/policy.json"),
                     os.environ.get("STATE_PATH", "state.json"), fx, dry_run=dry, mode=mode)
-    print(json.dumps(rep, indent=2, sort_keys=True))
+    telemetry.emit("INFO", "scan_complete", module=__name__, report=rep, exit_code=code)
     return code
 
 

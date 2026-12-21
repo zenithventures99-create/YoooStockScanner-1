@@ -48,7 +48,7 @@ def _sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def extract_text(pdf_bytes: bytes) -> Dict[str, Any]:
+def _extract_text_impl(pdf_bytes: bytes) -> Dict[str, Any]:
     out: Dict[str, Any] = {
         "text": "", "artefact_sha256": _sha(pdf_bytes) if pdf_bytes else None,
         "attachment_parsed": False, "parse_failed": True, "reason": "",
@@ -70,6 +70,18 @@ def extract_text(pdf_bytes: bytes) -> Dict[str, Any]:
             out["reason"] = "NO_TEXT_LAYER"
     except Exception as exc:
         out["reason"] = "PDF_ERROR:{}".format(type(exc).__name__)
+    return out
+
+
+def extract_text(pdf_bytes: bytes) -> Dict[str, Any]:
+    """Extract text; quarantine the raw artefact on any failure."""
+    from .. import quarantine
+
+    out = _extract_text_impl(pdf_bytes)
+    if out.get("parse_failed") and out.get("reason") and pdf_bytes:
+        quarantine.capture(pdf_bytes, kind="parser_text",
+                           reason=str(out["reason"]), ext="pdf",
+                           event_id=str(out.get("artefact_sha256") or "")[:16])
     return out
 
 
