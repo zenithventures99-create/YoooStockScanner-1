@@ -76,8 +76,24 @@ def _response_status(r: Any) -> Any:
     return status
 
 
+def _response_status(r):
+    status = getattr(r, "status", None)
+    if status is None:
+        getter = getattr(r, "getcode", None)
+        status = getter() if callable(getter) else 200
+    return status
+
+
+def _response_status(r):
+    status = getattr(r, "status", None)
+    if status is None:
+        getter = getattr(r, "getcode", None)
+        status = getter() if callable(getter) else 200
+    return status
+
+
 def http_get(url: str, timeout: int = 30, retries: int = 3,
-             backoff: float = 2.0, use_cookies: bool = False) -> Tuple[Any, Optional[bytes], str]:
+             backoff: float = 2.0, use_cookies: bool = False):
     """Fetch a URL with bounded exponential-backoff retries.
 
     Retries only on transient/blocklist HTTP codes; all other outcomes are
@@ -85,7 +101,7 @@ def http_get(url: str, timeout: int = 30, retries: int = 3,
     Pass use_cookies=True for NSE API endpoints after warm-up.
     """
     attempts = max(1, int(retries))
-    code: Any = "ERR"
+    code = "ERR"
     err = ""
     for attempt in range(attempts):
         try:
@@ -110,47 +126,22 @@ def http_get(url: str, timeout: int = 30, retries: int = 3,
     return code, None, err
 
 
+def warmup_nse_cookies(timeout: int = 15):
+    """Prime the shared cookie jar with a browser-like first hit on NSE."""
+    return http_get(NSE_HOME, timeout=timeout, use_cookies=True)
+
+
+def warmup_nse_cookies(timeout: int = 15):
+    """Prime the shared cookie jar with a browser-like first hit on NSE."""
+    return http_get(NSE_HOME, timeout=timeout, use_cookies=True)
+
+
 def warmup_nse_cookies(timeout: int = 15) -> Tuple[Any, Optional[bytes], str]:
     """Prime the shared cookie jar with a browser-like first hit on NSE.
 
     Must be called before cookie-protected /api/ endpoints on cloud runner IPs.
     """
     return http_get(NSE_HOME, timeout=timeout, use_cookies=True)
-
-
-def http_get(url: str, timeout: int = 30) -> Tuple[Any, Optional[bytes], str]:
-    """Plain HTTP first. Headless is an optional, fail-closed fallback."""
-    started = time.monotonic()
-    try:
-        status, body, err = _plain_http_get(url, timeout)
-        if status in (403, 429) or _is_js_challenge(status, body):
-            try:
-                from . import headless
-            except ImportError as exc:
-                telemetry.bump("headless_unavailable")
-                telemetry.emit("WARN", "headless_unavailable", module=__name__,
-                               reason="ImportError:{}".format(type(exc).__name__))
-                return status, body, err
-            try:
-                rendered = headless.fetch(url)
-            except (ImportError, headless.HeadlessUnavailable) as exc:
-                telemetry.bump("headless_unavailable")
-                telemetry.emit("WARN", "headless_unavailable", module=__name__,
-                               reason=type(exc).__name__)
-                return status, body, err
-            except Exception as exc:
-                telemetry.bump("headless_failed")
-                telemetry.emit("WARN", "headless_failed", module=__name__,
-                               reason=type(exc).__name__)
-                return status, body, err
-            if rendered:
-                telemetry.bump("headless_fallback_ok")
-                return 200, rendered, ""
-            telemetry.bump("headless_unavailable")
-        return status, body, err
-    finally:
-        elapsed_ms = int(round((time.monotonic() - started) * 1000))
-        telemetry.bump("api_latency_ms", max(elapsed_ms, 0))
 
 
 def rss_items(body: bytes) -> Tuple[List[dict], bool]:
