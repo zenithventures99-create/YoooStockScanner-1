@@ -45,7 +45,7 @@ jobs:
           STATE_BRANCH: artha-state
           POLICY_PATH: config/policy.approved.json
           # dry_run=True for DRY_RUN and for scheduled runs (no input). FIXTURE and LIVE send real alerts.
-          DRY_RUN: ${{ (github.event.inputs.mode == 'FIXTURE' || github.event.inputs.mode == 'LIVE') && '0' || '1' }}
+          DRY_RUN: ${{ github.event.inputs.mode == 'DRY_RUN' && '1' || '0' }}
           # FIXTURES_PATH only set for FIXTURE mode (one-off test of the full alert pipeline).
           FIXTURES_PATH: ${{ github.event.inputs.mode == 'FIXTURE' && 'tests/fixtures/qualifying_test.json' || '' }}
         run: |

@@ -11,7 +11,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from . import policy, reports, sources
 from .engines import results_surge, big_orders
 from .locking import StateLock, LockUnavailable
-from .state import (LocalStateStore, GitHubStateStore, Outbox, generate_alert_id,
+from .state import (LocalStateStore, GitHubStateStore, Outbox, generate_alert_id, StateError,
                     deliver_alert, CorruptStateError, ALERT_QUEUED, ALERT_IN_PROGRESS, ALERT_PARTIAL,
                     PART_SENT, PART_DELIVERY_FAILED, PART_DELIVERY_UNKNOWN)
 from .telegram import get_transport, TelegramError
@@ -194,7 +194,11 @@ def run(policy_path, state_path, fixtures_path=None, *, dry_run=True, mode="FIXT
             if not os.environ.get("OPERATOR_CHAT_ID", "").strip():
                 pass  # operator channel optional
                 rep.setdefault("coverage_alerts", []).append("OPERATOR_CHANNEL_OPTIONAL")
+            try:
             ob.save()
+        except StateError as exc:
+            rep["failures"].append("STATE_SAVE:{}".format(exc))
+            _send_operator_alert("State save failed (non-fatal): {}".format(exc))
     except LockUnavailable as exc:
         return 1, {"fatal": "LOCK_UNAVAILABLE", "detail": str(exc)}
     except CorruptStateError as exc:
