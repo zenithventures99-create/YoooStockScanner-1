@@ -1,6 +1,7 @@
 name: Artha Delivery Self-Test
 on: workflow_dispatch
-permissions: contents: read
+permissions:
+  contents: read
 jobs:
   selftest:
     runs-on: ubuntu-latest
