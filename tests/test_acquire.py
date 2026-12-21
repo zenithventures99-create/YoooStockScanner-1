@@ -111,3 +111,103 @@ def test_pending_queue_union_survives_merge():
     b.checkpoints["pending_docs"] = {"k2": {"attempts": 0}}
     a.merge(b)
     assert set(a.checkpoints["pending_docs"]) == {"k1", "k2"}
+
+
+# ---------- HTTP RETRY / COOKIE WARM-UP / EXIT CONTRACT ----------
+
+class _FakeResponse:
+    status = 200
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def read(self):
+        return b"ok"
+
+
+def _http_403(req, timeout=None):
+    import urllib.error
+    return urllib.error.HTTPError(req.full_url, 403, "Forbidden", {}, None)
+
+
+def test_http_get_retries_on_403(monkeypatch):
+    import urllib.request
+    from artha.acquire import common as CM
+
+    calls = []
+
+    def fake_urlopen(req, timeout=None):
+        calls.append(req.full_url)
+        if len(calls) < 3:
+            raise _http_403(req)
+        return _FakeResponse()
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+    code, body, err = CM.http_get("https://example.invalid/x",
+                                  timeout=1, retries=3, backoff=0)
+    assert len(calls) == 3
+    assert code == 200 and body == b"ok" and err == ""
+
+
+def test_http_get_gives_up_after_retries(monkeypatch):
+    import urllib.request
+    from artha.acquire import common as CM
+
+    calls = []
+
+    def fake_urlopen(req, timeout=None):
+        calls.append(req.full_url)
+        raise _http_403(req)
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+    code, body, err = CM.http_get("https://example.invalid/x",
+                                  timeout=1, retries=3, backoff=0)
+    assert len(calls) == 3
+    assert code == 403 and body is None and "403" in err
+
+
+def test_warmup_nse_cookies_called(monkeypatch):
+    import urllib.request
+    from artha.acquire import common as CM
+
+    hits = []
+
+    def fake_urlopen(req, timeout=None):
+        hits.append(req.full_url)
+        return _FakeResponse()
+
+    class FakeCookieOpener:
+        def open(self, req, timeout=None):
+            return fake_urlopen(req, timeout=timeout)
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(CM, "_COOKIE_OPENER", FakeCookieOpener())
+    code, body, err = CM.warmup_nse_cookies()
+    assert code == 200 and body == b"ok" and err == ""
+    assert any("nseindia.com" in url for url in hits), hits
+
+
+def test_scanner_degraded_not_failure(tmp_path, monkeypatch):
+    from artha import acquire as ACQ
+    from artha.acquire.base import AcquisitionResult
+    from artha.scanner import run
+
+    monkeypatch.setenv("OPERATOR_CHAT_ID", "")
+    monkeypatch.setenv("BOT_TOKEN", "")
+    monkeypatch.setattr(ACQ, "acquire_events",
+                        lambda now, state: AcquisitionResult(source_status={
+                            "nse": {"ok": False, "complete": False,
+                                    "truncated": False, "detail": "HTTP 403"},
+                            "bse": {"ok": True, "complete": True,
+                                    "truncated": False, "detail": "ok"},
+                        }))
+
+    code, rep = run(policy_path=str(ROOT / "config" / "policy.json"),
+                    state_path=str(tmp_path / "state.json"),
+                    dry_run=True, mode="LIVE")
+    assert code == 0
+    assert rep["source_degraded"] is True
+    assert rep["exit_reason"] == "SOURCE_DEGRADED"

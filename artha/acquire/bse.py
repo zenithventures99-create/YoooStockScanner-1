@@ -24,7 +24,7 @@ def fetch_announcements(now: datetime, state: Any) -> Dict[str, Any]:
     queue = state.checkpoints.setdefault("pending_docs", {})
     known = set(state.checkpoints.setdefault("bse_known_ids", []))
 
-    st, body, err = http_get(_FEED, timeout=40)
+    st, body, err = http_get(_FEED, timeout=40, retries=3, backoff=2.0)
     if body is None:
         m.ok = False
         m.notes.append("feed:" + err)
@@ -56,7 +56,7 @@ def fetch_announcements(now: datetime, state: Any) -> Dict[str, Any]:
         if mod is None:
             url0 = (it.get("link") or "").strip()
             if url0.lower().endswith('.pdf') and (time.time() - t0) <= _BUDGET:
-                stp, docp, errp = http_get(url0, timeout=20)
+                stp, docp, errp = http_get(url0, timeout=20, retries=3, backoff=2.0)
                 if docp and len(docp) > 512:
                     try:
                         ptxt = parser.extract_text(docp).get('text') or ''
@@ -112,7 +112,7 @@ def fetch_announcements(now: datetime, state: Any) -> Dict[str, Any]:
             continue
         ev = item["ev"]
         pub = parse_dt(ev.get("event_timestamp"))
-        st, doc, err = http_get(ev["source_url"], timeout=35)
+        st, doc, err = http_get(ev["source_url"], timeout=35, retries=3, backoff=2.0)
         if doc is None or len(doc) < 512:
             item["attempts"] = int(item.get("attempts", 0)) + 1
             item["last_error"] = err or "EMPTY"

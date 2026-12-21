@@ -34,6 +34,8 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Run Scanner
+        id: scan
+        continue-on-error: true
         env:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           CHAT_ID: ${{ secrets.CHAT_ID }}
@@ -46,4 +48,59 @@ jobs:
           DRY_RUN: ${{ (github.event.inputs.mode == 'FIXTURE' || github.event.inputs.mode == 'LIVE') && '0' || '1' }}
           # FIXTURES_PATH only set for FIXTURE mode (one-off test of the full alert pipeline).
           FIXTURES_PATH: ${{ github.event.inputs.mode == 'FIXTURE' && 'tests/fixtures/qualifying_test.json' || '' }}
-        run: python -m artha.scanner
+        run: |
+          python -m artha.scanner > "$RUNNER_TEMP/artha-report.json"
+          echo "$?" > "$RUNNER_TEMP/artha-exit.txt"
+          cat "$RUNNER_TEMP/artha-report.json"
+
+      - name: Summarise
+        if: always()
+        env:
+          SCAN_OUTCOME: ${{ steps.scan.outcome }}
+          ARTHA_REPORT: ${{ runner.temp }}/artha-report.json
+          ARTHA_EXIT: ${{ runner.temp }}/artha-exit.txt
+        run: |
+          echo "## Project Artha Scanner" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "Scanner step outcome: **${SCAN_OUTCOME}**" >> "$GITHUB_STEP_SUMMARY"
+          if [ -f "$ARTHA_EXIT" ]; then
+            echo "Scanner exit code: **$(cat "$ARTHA_EXIT")**" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ -f "$ARTHA_REPORT" ]; then
+            python -c '
+          import json, os
+          try:
+              with open(os.environ["ARTHA_REPORT"], encoding="utf-8") as fh:
+                  r = json.load(fh)
+          except Exception as exc:
+              print("Report unreadable: {}".format(exc))
+              raise SystemExit(0)
+          if "fatal" in r:
+              print("Fatal: **{}** - {}".format(r.get("fatal"), r.get("detail")))
+              raise SystemExit(0)
+          print("Mode: `{}` | Operational: `{}` | Events: {} | Qualified: {}".format(
+              r.get("mode"), r.get("operational_scan"),
+              r.get("events_processed", 0), r.get("qualified", 0)))
+          print("Exit reason: `{}` | Source degraded: `{}`".format(
+              r.get("exit_reason", "n/a"), r.get("source_degraded", "n/a")))
+          ss = r.get("source_status") or {}
+          if ss:
+              print("")
+              print("| Source | ok | complete | truncated | detail |")
+              print("| --- | --- | --- | --- | --- |")
+              for name, st in sorted(ss.items()):
+                  print("| {} | {} | {} | {} | {} |".format(
+                      name, st.get("ok"), st.get("complete"), st.get("truncated"),
+                      str(st.get("detail", "")).replace("|", "/")[:120]))
+          alerts = r.get("coverage_alerts") or []
+          if alerts:
+              print("")
+              print("Operator alerts raised: {}".format(len(alerts)))
+              for a in alerts[:20]:
+                  print("- `{}`".format(str(a).replace("`", "")[:160]))
+          fails = r.get("failures") or []
+          if fails:
+              print("")
+              print("Hard failures: {}".format(", ".join(map(str, fails))))
+          ' >> "$GITHUB_STEP_SUMMARY"
+          fi

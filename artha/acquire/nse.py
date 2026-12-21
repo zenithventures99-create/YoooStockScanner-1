@@ -9,7 +9,8 @@ from typing import Any, Dict, List, Optional
 
 from . import parser, xbrl
 from .common import (Metrics, advance_cursor, classify, doc_key, http_get,
-                     json_rows, norm_url, parse_dt, rss_items, scan_window)
+                     json_rows, norm_url, parse_dt, rss_items, scan_window,
+                     warmup_nse_cookies)
 
 _ANN_API = "https://www.nseindia.com/api/corporate-announcements?index=equities"
 _FIN_API = "https://www.nseindia.com/api/corporates-financial-results?index=equities&period=Quarterly"
@@ -83,6 +84,13 @@ def fetch_announcements(now: datetime, state: Any) -> Dict[str, Any]:
     symmap = state.checkpoints.setdefault("nse_symbol_map", {})
     api_ok = True
 
+    # NSE /api/ endpoints reject cloud runner IPs unless the session has first
+    # visited the site and replayed the cookies it sets. Warm the shared jar
+    # before any API call; RSS hosts need no cookies and keep the default.
+    warm_code, _, warm_err = warmup_nse_cookies()
+    if warm_code != 200:
+        m.notes.append("cookie_warmup:{}".format(warm_err or warm_code))
+
     def enqueue(ev, pub):
         k = "nse:" + str(ev.get("exchange_ann_id") or doc_key(ev["source_url"]))
         if k in queue:
@@ -99,7 +107,7 @@ def fetch_announcements(now: datetime, state: Any) -> Dict[str, Any]:
         unaccounted.append(pub)
 
     # RESULTS: JSON primary
-    st, body, err = http_get(_FIN_API, timeout=35)
+    st, body, err = http_get(_FIN_API, timeout=35, use_cookies=True)
     fin_rows: List[dict] = []
     if body is None:
         api_ok = False
@@ -195,7 +203,7 @@ def fetch_announcements(now: datetime, state: Any) -> Dict[str, Any]:
                 enqueue(ev, pub)
 
     # ORDERS: JSON primary
-    st, body, err = http_get(_ANN_API, timeout=30)
+    st, body, err = http_get(_ANN_API, timeout=30, use_cookies=True)
     ann_rows: List[dict] = []
     if body is None:
         m.notes.append("ann_json:" + err)
@@ -349,7 +357,7 @@ def fetch_announcements(now: datetime, state: Any) -> Dict[str, Any]:
         url = archive.get(bk)
         if not url:
             # try quarterly JSON lookup
-            stq, bodyq, _ = http_get(_FIN_API, timeout=30)
+            stq, bodyq, _ = http_get(_FIN_API, timeout=30, use_cookies=True)
             if bodyq:
                 rowsq, okq = json_rows(bodyq)
                 if okq:

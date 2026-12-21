@@ -1,4 +1,8 @@
-"""Master orchestrator for Project Artha. Exit codes: 0 clean LIVE, 1 fixture/failure, 2 degraded, 3 lock/corrupt."""
+"""Master orchestrator for Project Artha.
+
+Exit codes: 0 = LIVE (including degraded sources, reported to the operator),
+1 = hard failure / fixture mode, 2 = removed (never auto-set).
+"""
 from __future__ import annotations
 import json, os, sys
 from datetime import datetime, timezone, timedelta
@@ -107,16 +111,17 @@ def run(policy_path, state_path, fixtures_path=None, *, dry_run=True, mode="FIXT
                     rep["pending_documents"] = len(ob.state.checkpoints.get("pending_docs") or {})
                     for a in rep["coverage_alerts"]:
                         _send_operator_alert(a)
-                        # M7: record source outages on ok=False
-                        for name, st in rep["source_status"].items():
-                            if not st.get("ok"):
-                                ob.state.source_outages.append({
-                                    "source_id": name,
-                                    "timestamp": datetime.now(timezone.utc).isoformat(),
-                                    "detail": str(st.get("detail", ""))[:300],
-                                })
-                                ob.state.source_outages = ob.state.source_outages[-200:]
-                                _send_operator_alert("Source {} failed: {}".format(name, st.get("detail", "")))
+                    # M7: record and alert source outages on ok=False, regardless
+                    # of whether detect_anomalies produced coverage alerts.
+                    for name, st in rep["source_status"].items():
+                        if not st.get("ok"):
+                            ob.state.source_outages.append({
+                                "source_id": name,
+                                "timestamp": datetime.now(timezone.utc).isoformat(),
+                                "detail": str(st.get("detail", ""))[:300],
+                            })
+                            ob.state.source_outages = ob.state.source_outages[-200:]
+                            _send_operator_alert("Source {} failed: {}".format(name, st.get("detail", "")))
                 except ImportError as imp_exc:
                     rep["acquisition_status"] = ACQ_UN
                     rep["failures"].append("ACQUISITION_UNAVAILABLE: {}".format(imp_exc))
@@ -191,17 +196,21 @@ def run(policy_path, state_path, fixtures_path=None, *, dry_run=True, mode="FIXT
                 rep.setdefault("coverage_alerts", []).append("OPERATOR_CHANNEL_OPTIONAL")
             ob.save()
     except LockUnavailable as exc:
-        return 3, {"fatal": "LOCK_UNAVAILABLE", "detail": str(exc)}
+        return 1, {"fatal": "LOCK_UNAVAILABLE", "detail": str(exc)}
     except CorruptStateError as exc:
-        return 3, {"fatal": "CORRUPT_STATE", "detail": str(exc)}
-    code = 0
-    if mode == "FIXTURE" or rep["failures"]:
-        code = 1
-    if rep["source_status"] and not all(
-            s.get("ok") and s.get("complete") and not s.get("truncated")
-            for s in rep["source_status"].values()):
-        code = 2
-    return code, rep
+        return 1, {"fatal": "CORRUPT_STATE", "detail": str(exc)}
+    # Exit-code contract: 0 = at least one source contributed or all sources
+    # clean-empty; 1 = hard failure only; 2 = removed (no longer auto-set).
+    # Degraded/unreachable sources are surfaced to the operator through
+    # detect_anomalies -> _send_operator_alert, never through a non-zero exit.
+    degraded = bool(rep["source_status"]) and any(
+        not s.get("ok") or not s.get("complete") or s.get("truncated")
+        for s in rep["source_status"].values())
+    rep["source_degraded"] = degraded
+    hard_failure = mode == "FIXTURE" or bool(rep["failures"])
+    rep["exit_reason"] = ("HARD_FAILURE" if hard_failure else
+                          "SOURCE_DEGRADED" if degraded else "CLEAN")
+    return (1 if hard_failure else 0), rep
 
 
 def main():

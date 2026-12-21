@@ -1,8 +1,10 @@
 """Shared acquisition primitives: IST time, HTTP, feeds, windows, cursors, metrics."""
 from __future__ import annotations
 
+import http.cookiejar
 import json
 import re
+import time
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -13,6 +15,16 @@ from typing import Any, Dict, List, Optional, Tuple
 IST = timezone(timedelta(hours=5, minutes=30))
 UA = {"User-Agent": "ProjectArtha/1.0 (official-filing research)",
       "Accept": "*/*", "Accept-Language": "en-US,en;q=0.9"}
+
+# Shared cookie jar for hosts that require a browser-like first hit (NSE API).
+# Requests that opt in via use_cookies=True go through this opener so the
+# cookies picked up during warm-up are replayed on the subsequent API calls.
+_COOKIE_JAR = http.cookiejar.CookieJar()
+_COOKIE_OPENER = urllib.request.build_opener(
+    urllib.request.HTTPCookieProcessor(_COOKIE_JAR))
+
+NSE_HOME = "https://www.nseindia.com/"
+_RETRY_STATUS = frozenset({403, 429, 500, 502, 503, 504})
 
 _NAIVE = ("%d-%b-%Y %H:%M:%S", "%d-%b-%Y %H:%M", "%d-%b-%Y",
           "%d-%m-%Y %H:%M:%S", "%d-%m-%Y %H:%M", "%d-%m-%Y",
@@ -54,17 +66,54 @@ def parse_dt(v: Any) -> Optional[datetime]:
         return None
 
 
-def http_get(url: str, timeout: int = 30) -> Tuple[Any, Optional[bytes], str]:
-    try:
-        req = urllib.request.Request(url, headers=UA)
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            if r.status != 200:
-                return r.status, None, "HTTP {}".format(r.status)
-            return 200, r.read(), ""
-    except urllib.error.HTTPError as exc:
-        return exc.code, None, "HTTP {}".format(exc.code)
-    except Exception as exc:
-        return "ERR", None, "{}:{}".format(type(exc).__name__, str(exc)[:90])
+def _response_status(r: Any) -> Any:
+    status = getattr(r, "status", None)
+    if status is None:
+        getter = getattr(r, "getcode", None)
+        status = getter() if callable(getter) else 200
+    return status
+
+
+def http_get(url: str, timeout: int = 30, retries: int = 3,
+             backoff: float = 2.0, use_cookies: bool = False) -> Tuple[Any, Optional[bytes], str]:
+    """Fetch a URL with bounded exponential-backoff retries.
+
+    Retries only on transient/blocklist HTTP codes; all other outcomes are
+    returned immediately so existing callers keep their previous contract.
+    Pass use_cookies=True for NSE API endpoints after warm-up.
+    """
+    attempts = max(1, int(retries))
+    code: Any = "ERR"
+    err = ""
+    for attempt in range(attempts):
+        try:
+            req = urllib.request.Request(url, headers=UA)
+            if use_cookies:
+                handle = _COOKIE_OPENER.open(req, timeout=timeout)
+            else:
+                handle = urllib.request.urlopen(req, timeout=timeout)
+            with handle as r:
+                status = _response_status(r)
+                if status == 200:
+                    return 200, r.read(), ""
+                code, err = status, "HTTP {}".format(status)
+        except urllib.error.HTTPError as exc:
+            code, err = exc.code, "HTTP {}".format(exc.code)
+        except Exception as exc:
+            return "ERR", None, "{}:{}".format(type(exc).__name__, str(exc)[:90])
+        if code not in _RETRY_STATUS or attempt == attempts - 1:
+            break
+        if backoff > 0:
+            time.sleep(backoff * (2 ** attempt))
+    return code, None, err
+
+
+def warmup_nse_cookies(timeout: int = 15) -> Tuple[Any, Optional[bytes], str]:
+    """Prime the shared cookie jar with a browser-like first hit on NSE.
+
+    Must be called before cookie-protected /api/ endpoints on cloud runner IPs.
+    """
+    return http_get(NSE_HOME, timeout=timeout, use_cookies=True)
 
 
 def rss_items(body: bytes) -> Tuple[List[dict], bool]:
@@ -263,7 +312,7 @@ def detect_anomalies(state: Any, source: str, m: Metrics, now: datetime) -> List
     return out
 
 
-__all__ = ["IST", "UA", "parse_dt", "http_get", "rss_items", "json_rows",
-           "norm_url", "doc_key", "bse_scrip", "bse_company", "classify",
-           "Metrics", "scan_window", "advance_cursor", "push_history",
-           "detect_anomalies", "PEAD_KW", "ORDER_KW"] 
+__all__ = ["IST", "UA", "NSE_HOME", "parse_dt", "http_get", "warmup_nse_cookies",
+           "rss_items", "json_rows", "norm_url", "doc_key", "bse_scrip",
+           "bse_company", "classify", "Metrics", "scan_window", "advance_cursor",
+           "push_history", "detect_anomalies", "PEAD_KW", "ORDER_KW"]
